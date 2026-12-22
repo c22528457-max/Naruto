@@ -48,8 +48,17 @@ jobs:
       - name: Prepare APK download file
         working-directory: android
         run: |
-          echo "CONTENTS:"
-          ls -la
-          ls -la app 2>/dev/null || true
-          ls -la app/build 2>/dev/null || true
-          find . -name '*.apk' 2>/dev/null || true
+          set -x
+          ls -R app/build | head -40
+          find . -name '*.apk' -type f
+          APK=$(find . -name '*.apk' -type f | head -1)
+          test -n "$APK"
+          cp "$APK" ../app-debug.apk
+          ls -la ../app-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NarutoSurvival-apk
+          path: app-debug.apk
+          if-no-files-found: error
