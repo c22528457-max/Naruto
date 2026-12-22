@@ -45,22 +45,19 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
 
-      - name: Prepare APK download file
+      - name: Publish APK to repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -x
-          pwd
-          ls -la
-          ls -la android
-          APK=$(find / -xdev -name '*.apk' 2>/dev/null | head -20)
-          echo "ALLAPK: $APK"
           APK=$(find / -xdev -name '*.apk' 2>/dev/null | head -1)
-          echo "CHOSEN: $APK"
-          cp "$APK" "$GITHUB_WORKSPACE/app-debug.apk"
-          ls -la "$GITHUB_WORKSPACE"
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: NarutoSurvival-apk
-          path: app-debug.apk
-          if-no-files-found: error
+          echo "FOUND: $APK"
+          test -n "$APK"
+          mkdir -p /tmp/pub && cd /tmp/pub
+          git init -q
+          git checkout -q --orphan apk-downloads
+          cp "$APK" "忍界生存战-v3.7.2-debug.apk"
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Update APK v3.7.2"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/c22528457-max/Naruto.git" HEAD:apk-downloads
+          echo "PUSHED"
