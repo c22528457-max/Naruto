@@ -46,15 +46,17 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
 
       - name: Prepare APK download file
-        working-directory: android
         run: |
           set -x
-          ls -R app/build | head -40
-          find . -name '*.apk' -type f
-          APK=$(find . -name '*.apk' -type f | head -1)
-          test -n "$APK"
-          cp "$APK" ../app-debug.apk
-          ls -la ../app-debug.apk
+          pwd
+          ls -la
+          ls -la android
+          APK=$(find / -xdev -name '*.apk' 2>/dev/null | head -20)
+          echo "ALLAPK: $APK"
+          APK=$(find / -xdev -name '*.apk' 2>/dev/null | head -1)
+          echo "CHOSEN: $APK"
+          cp "$APK" "$GITHUB_WORKSPACE/app-debug.apk"
+          ls -la "$GITHUB_WORKSPACE"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
