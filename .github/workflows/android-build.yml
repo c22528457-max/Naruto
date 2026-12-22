@@ -46,20 +46,19 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
 
       - name: Prepare APK download file
+        working-directory: android
         run: |
-          mkdir -p apk
-          echo "== locating apk =="
-          find / -xdev -name '*.apk' -newer android/app/src/main/AndroidManifest.xml 2>/dev/null | head -20
-          find / -xdev -name '*.apk' 2>/dev/null | head -20
-          APK=$(find / -xdev -name '*.apk' 2>/dev/null | head -1)
-          if [ -n "$APK" ]; then cp "$APK" "apk/忍界生存战-v3.7.2-debug.apk"; fi
-          ls -la apk
+          set -e
+          APK=$(find . -name '*.apk' -type f | head -1)
+          echo "APK=$APK"
+          test -n "$APK"
+          mkdir -p ../apk
+          cp "$APK" "../apk/app-debug.apk"
+          ls -la ../apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: NarutoSurvival-apk
-          path: |
-            apk/*.apk
-            **/*.apk
-          if-no-files-found: warn
+          path: apk/app-debug.apk
+          if-no-files-found: error
