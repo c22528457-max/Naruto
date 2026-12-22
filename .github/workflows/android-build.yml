@@ -47,11 +47,12 @@ jobs:
 
       - name: Prepare APK download file
         run: |
-          set -e
           mkdir -p apk
+          echo "PWD=$PWD"
+          find . -name '*.apk' -o -name 'build' -type d | head -20
           APK=$(find android -name '*.apk' -type f | head -1)
-          echo "found: $APK"
-          cp "$APK" "apk/忍界生存战-v3.7.2-debug.apk"
+          echo "APK=$APK"
+          test -n "$APK" && cp "$APK" "apk/忍界生存战-v3.7.2-debug.apk"
           ls -la apk
 
       - name: Upload APK artifact
