@@ -45,19 +45,17 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
 
-      - name: Publish APK to downloads branch
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Prepare APK download file
+        working-directory: android
         run: |
           set -e
-          cp android/app/build/outputs/apk/debug/*.apk "忍界生存战-v3.7.2-debug.apk"
-          mkdir -p /tmp/apk-publish
-          cd /tmp/apk-publish
-          cp "$GITHUB_WORKSPACE/忍界生存战-v3.7.2-debug.apk" .
-          git init -q
-          git checkout -q --orphan apk-downloads
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -qm "Update Android APK (v3.7.2)"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/c22528457-max/Naruto.git" HEAD:apk-downloads
+          mkdir -p ../apk
+          cp app/build/outputs/apk/debug/*.apk "../apk/忍界生存战-v3.7.2-debug.apk"
+          ls -la ../apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 忍界生存战-v3.7.2-debug
+          path: apk/忍界生存战-v3.7.2-debug.apk
+          if-no-files-found: error
