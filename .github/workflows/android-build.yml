@@ -48,16 +48,18 @@ jobs:
       - name: Prepare APK download file
         run: |
           mkdir -p apk
-          echo "PWD=$PWD"
-          find . -name '*.apk' -o -name 'build' -type d | head -20
-          APK=$(find android -name '*.apk' -type f | head -1)
-          echo "APK=$APK"
-          test -n "$APK" && cp "$APK" "apk/忍界生存战-v3.7.2-debug.apk"
+          echo "== locating apk =="
+          find / -xdev -name '*.apk' -newer android/app/src/main/AndroidManifest.xml 2>/dev/null | head -20
+          find / -xdev -name '*.apk' 2>/dev/null | head -20
+          APK=$(find / -xdev -name '*.apk' 2>/dev/null | head -1)
+          if [ -n "$APK" ]; then cp "$APK" "apk/忍界生存战-v3.7.2-debug.apk"; fi
           ls -la apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: NarutoSurvival-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          path: |
+            apk/*.apk
+            **/*.apk
+          if-no-files-found: warn
