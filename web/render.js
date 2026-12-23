@@ -908,6 +908,39 @@
 
   /* ---------------- 战斗画面 ---------------- */
 
+  // 四向须佐独立轮廓：不对整张模型做旋转或镜像。
+  function madaraDirection(g){var m=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>.05,x=m?g.input.x:(g.madaraFacingX!==undefined?g.madaraFacingX:(g.facingX||0)),y=m?g.input.y:(g.madaraFacingY!==undefined?g.madaraFacingY:(g.facingY===undefined?1:g.facingY));return Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');}
+  function drawMadaraOtherView(ctx,g,d){
+    var p=g.player,walk=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>.05,t=animTime*(walk?8.2:1.8),bob=walk?Math.abs(Math.sin(t*.5))*4:0,s=d==='left'?-1:1;
+    ctx.save();ctx.translate(p.x,p.y-14+bob);
+    var aura=ctx.createRadialGradient(0,-40,8,0,-40,150);aura.addColorStop(0,'rgba(50,150,255,.18)');aura.addColorStop(1,'rgba(20,60,170,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(0,-40,140,175,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#071a3b';ctx.strokeStyle='#58baff';ctx.lineWidth=4;
+    if(d==='up'){
+      ctx.beginPath();ctx.moveTo(-30,-130);ctx.lineTo(-90,-185);ctx.lineTo(-158,-195);ctx.lineTo(-120,-130);ctx.lineTo(-165,-100);ctx.lineTo(-92,-65);ctx.lineTo(-55,48);ctx.lineTo(0,78);ctx.lineTo(55,48);ctx.lineTo(92,-65);ctx.lineTo(165,-100);ctx.lineTo(120,-130);ctx.lineTo(158,-195);ctx.lineTo(90,-185);ctx.lineTo(30,-130);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#174779';ctx.beginPath();ctx.moveTo(-50,-115);ctx.lineTo(0,-145);ctx.lineTo(50,-115);ctx.lineTo(65,-25);ctx.lineTo(0,48);ctx.lineTo(-65,-25);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.strokeStyle='#8bdcff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-125);ctx.lineTo(0,62);ctx.moveTo(-42,-65);ctx.lineTo(-20,-20);ctx.lineTo(-38,20);ctx.moveTo(42,-65);ctx.lineTo(20,-20);ctx.lineTo(38,20);ctx.stroke();
+      ctx.fillStyle='#06152f';ctx.beginPath();ctx.moveTo(-42,-142);ctx.lineTo(-72,-195);ctx.lineTo(-20,-175);ctx.lineTo(0,-215);ctx.lineTo(20,-175);ctx.lineTo(72,-195);ctx.lineTo(42,-142);ctx.lineTo(0,-92);ctx.closePath();ctx.fill();ctx.stroke();
+    }else{
+      ctx.beginPath();ctx.moveTo(-22,-135);ctx.lineTo(s*35,-150);ctx.lineTo(s*68,-105);ctx.lineTo(s*78,-48);ctx.lineTo(s*48,42);ctx.lineTo(s*18,78);ctx.lineTo(-s*42,55);ctx.lineTo(-s*62,-12);ctx.lineTo(-s*45,-85);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#174779';ctx.beginPath();ctx.moveTo(-12,-96);ctx.lineTo(s*42,-112);ctx.lineTo(s*58,-58);ctx.lineTo(s*30,18);ctx.lineTo(-s*30,-12);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#0a2853';ctx.beginPath();ctx.moveTo(s*24,-118);ctx.lineTo(s*85,-108);ctx.lineTo(s*116,-58);ctx.lineTo(s*72,-25);ctx.lineTo(s*25,-55);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#061936';ctx.beginPath();ctx.moveTo(-s*25,-142);ctx.lineTo(s*8,-188);ctx.lineTo(s*48,-164);ctx.lineTo(s*40,-120);ctx.lineTo(0,-100);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#ff4be3';ctx.shadowColor='#ff3de0';ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(s*27,-135,5,3,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    }
+    ctx.fillStyle='#061a39';ctx.strokeStyle='#58baff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-42,46);ctx.lineTo(0,66);ctx.lineTo(42,46);ctx.lineTo(34,92);ctx.lineTo(0,108);ctx.lineTo(-34,92);ctx.closePath();ctx.fill();ctx.stroke();
+    for(var i=0;i<2;i++){var x=d==='up'?(i?29:-29):(i?s*27:-s*28),y=(i?1:-1)*Math.sin(t)* (walk?12:1);ctx.save();ctx.translate(x,88+y);ctx.fillStyle=i?'#081d40':'#123d70';ctx.strokeStyle='#65c5ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-17,-8);ctx.lineTo(17,-8);ctx.lineTo(20,45);ctx.lineTo(13,78);ctx.lineTo(-14,78);ctx.lineTo(-21,42);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#061630';ctx.beginPath();ctx.moveTo(-17,72);ctx.lineTo(13,72);ctx.lineTo(27,91);ctx.lineTo(25,104);ctx.lineTo(-23,101);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+    ctx.restore();
+  }
+  function drawMadaraFourWayArms(ctx,g,d){
+    var p=g.player,walk=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>.05,st=walk?Math.sin(animTime*8.2)*.1:0,pr=g.madaraAttackAnim>0?1-g.madaraAttackAnim/.72:0,e=pr*pr*(3-2*pr);
+    // 左手向右横斩，右手向左横斩；两侧分别绘制，不再镜像同一手臂。
+    var A=d==='left'?[[-30,-85,-76,-40,-112,0,-.55], [25,-78,48,-25,72,8,.55]]:d==='right'?[[30,-85,76,-40,112,0,.55],[-25,-78,-48,-25,-72,8,-.55]]:[[-62,-85,-103,-42,-112,4,-1.08+.88*e],[62,-85,103,-42,112,4,1.08-.88*e]];
+    if(d!=='left'&&d!=='right'&&g.madaraAttackAnim<=0){A[0][6]=-.18+st;A[1][6]=.18-st;}
+    ctx.save();ctx.translate(p.x,p.y-8);
+    for(var i=0;i<2;i++){var a=A[i],ang=a[6];ctx.save();ctx.lineCap='round';ctx.strokeStyle='#04142f';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.lineTo(a[4],a[5]);ctx.stroke();ctx.strokeStyle='#2778bd';ctx.lineWidth=28;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.lineTo(a[4],a[5]);ctx.stroke();ctx.fillStyle='#0b2d5d';ctx.strokeStyle='#b6edff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(a[4],a[5],20,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.translate(a[4],a[5]);ctx.rotate(ang);ctx.fillStyle='#16253d';ctx.fillRect(-7,-8,14,32);ctx.strokeStyle='#e8f7ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,22);ctx.lineTo(15,22);ctx.stroke();var gr=ctx.createLinearGradient(-15,25,15,215);gr.addColorStop(0,'#effbff');gr.addColorStop(.3,'#8edcff');gr.addColorStop(1,'#092e68');ctx.fillStyle=gr;ctx.strokeStyle='#d5f5ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-10,25);ctx.lineTo(10,25);ctx.lineTo(21,180);ctx.lineTo(0,218);ctx.lineTo(-21,180);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+    ctx.restore();
+  }
+
   // v3.9.3：斑的完全体须佐能乎，按用户参考图重做为实体铠甲武神。
   // 采用深蓝实体装甲、尖角头盔、紫红眼、发光裂纹与厚重肩甲，不再使用空心线框。
   function drawMadaraSusanoo(ctx,g){
@@ -920,7 +953,7 @@
     var faceLen=Math.sqrt(faceX*faceX+faceY*faceY)||1;faceX/=faceLen;faceY/=faceLen;
     // 采用上、下、左、右四向模型朝向，停下后继续保持最后的朝向。
     if(Math.abs(faceX)>Math.abs(faceY)){faceY=0;faceX=faceX<0?-1:1;}else{faceX=0;faceY=faceY<0?-1:1;}
-    ctx.rotate(Math.atan2(faceY,faceX)-Math.PI/2);
+    var madaraDir=madaraDirection(g);if(madaraDir!=='down'){drawMadaraOtherView(ctx,g,madaraDir);ctx.restore();return;}
     ctx.globalCompositeOperation='source-over';
     // 背后的电弧与能量晕
     var aura=ctx.createRadialGradient(0,-52,18,0,-52,178);
@@ -1028,7 +1061,8 @@
     var faceLen=Math.sqrt(faceX*faceX+faceY*faceY)||1;faceX/=faceLen;faceY/=faceLen;
     // 采用上、下、左、右四向模型朝向，停下后继续保持最后的朝向。
     if(Math.abs(faceX)>Math.abs(faceY)){faceY=0;faceX=faceX<0?-1:1;}else{faceX=0;faceY=faceY<0?-1:1;}
-    ctx.rotate(Math.atan2(faceY,faceX)-Math.PI/2);
+    drawMadaraFourWayArms(ctx,g,madaraDir);
+    ctx.restore();return;
     for(var side=-1;side<=1;side+=2){
       ctx.save();ctx.scale(side,1);ctx.translate(78,-78);ctx.rotate(0.10+stride+side*attackPhase);ctx.lineCap='round';ctx.lineJoin='round';
       ctx.strokeStyle='#061936';ctx.lineWidth=39;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(35,47);ctx.lineTo(54,91);ctx.stroke();
