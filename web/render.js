@@ -911,7 +911,7 @@
   // v3.9.3：斑的完全体须佐能乎，按用户参考图重做为实体铠甲武神。
   // 采用深蓝实体装甲、尖角头盔、紫红眼、发光裂纹与厚重肩甲，不再使用空心线框。
   function drawMadaraSusanoo(ctx,g){
-    var p=g.player, pulse=0.5+0.5*Math.sin(animTime*7.5), flick=0.7+0.3*Math.sin(animTime*17);
+    var p=g.player, walking=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05, pulse=0.5+0.5*Math.sin(animTime*7.5), flick=0.7+0.3*Math.sin(animTime*17);
     ctx.save();
     ctx.translate(p.x,p.y-14);
     var faceX=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.x:(g.madaraFacingX||g.facingX||0);
@@ -1024,14 +1024,14 @@
     var faceLen=Math.sqrt(faceX*faceX+faceY*faceY)||1;faceX/=faceLen;faceY/=faceLen;
     ctx.rotate(Math.atan2(faceY,faceX)-Math.PI/2);
     for(var side=-1;side<=1;side+=2){
-      ctx.save();ctx.scale(side,1);ctx.translate(78,-78);ctx.rotate(0.10+stride+side*attackPhase);ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.save();ctx.scale(side,1);ctx.translate(78,-78);ctx.rotate(0.10+stride+attackPhase);ctx.lineCap='round';ctx.lineJoin='round';
       ctx.strokeStyle='#061936';ctx.lineWidth=39;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(35,47);ctx.lineTo(54,91);ctx.stroke();
       ctx.strokeStyle='#2778bd';ctx.lineWidth=27;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(35,47);ctx.lineTo(54,91);ctx.stroke();
       ctx.strokeStyle='#8bdcff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(5,4);ctx.lineTo(38,51);ctx.lineTo(58,91);ctx.stroke();
       ctx.fillStyle='#0c2e60';ctx.strokeStyle='#70caff';ctx.lineWidth=4;
       ctx.beginPath();ctx.moveTo(18,34);ctx.lineTo(52,42);ctx.lineTo(76,79);ctx.lineTo(67,109);ctx.lineTo(38,113);ctx.lineTo(20,82);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.fillStyle='#10294a';ctx.strokeStyle='#b8e9ff';ctx.lineWidth=3;ctx.fillRect(43,80,29,36);ctx.strokeRect(43,80,29,36);
-      ctx.save();ctx.translate(58,107);ctx.rotate(-0.06+stride*0.65+side*attackPhase*0.72);
+      ctx.save();ctx.translate(58,107);ctx.rotate(-0.06+stride*0.65+attackPhase*0.72);
       ctx.fillStyle='#16253d';ctx.fillRect(-8,-8,16,35);ctx.strokeStyle='#d6efff';ctx.lineWidth=2;ctx.strokeRect(-8,-8,16,35);
       ctx.strokeStyle='#e8f7ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,20);ctx.lineTo(15,20);ctx.stroke();
       var bladeGrad=ctx.createLinearGradient(-16,25,16,244);
