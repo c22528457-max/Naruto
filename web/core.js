@@ -946,7 +946,7 @@
 
   // 当前是否处于无敌：樱花跃冲刺期间全程无敌。
   function isPlayerInvulnerable(g) {
-    return !!(g && g.hero === 'sakura' && g.sakuraDash);
+    return !!(g && g.hero === 'sakura' && (g.sakuraDash || (g.sakuraUlt && g.sakuraUlt.phase === 'charge')));
   }
 
   function updateSakuraDash(g, dt) {
@@ -1079,8 +1079,8 @@
         x: g.player.x, y: g.player.y,
         tx: tx, ty: ty,
         phase: 'fly', t: 0, spin: 0,
-        baseRadius: radius * 0.45,     // 落地后先这么大，再长大 50%
-        radius: radius * 0.45,
+        baseRadius: radius * 0.30,     // 技能球视觉缩小约三分之一，爆炸伤害半径独立保持
+        radius: radius * 0.30,
         damage: dmg,
         hitList: {}
       });
@@ -1296,6 +1296,7 @@
     var clones = g.shadowClones || [];
     for (var i = clones.length - 1; i >= 0; i--) {
       var c = clones[i];
+      var oldX = c.x, oldY = c.y;
       c.t += dt;
       c.attackCd = Math.max(0, c.attackCd - dt);
       // 找最近的敌人：有就追过去放一次普攻，没有就回到鸣人身边。
@@ -1328,9 +1329,11 @@
           c.x += fdx / fd * c.speed * dt; c.y += fdy / fd * c.speed * dt;
         }
       }
+      var mdx = c.x - oldX, mdy = c.y - oldY;
+      c.moving = (mdx * mdx + mdy * mdy) > 0.04;
+      if (c.moving) { var ml = Math.sqrt(mdx * mdx + mdy * mdy); c.facingX = mdx / ml; c.facingY = mdy / ml; }
     }
   }
-
   // 敌人优先锁定分身：返回离敌人最近的分身（没有则返回 null）。
   function nearestClone(g, e) {
     var clones = g.shadowClones || [];
