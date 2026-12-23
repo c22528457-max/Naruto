@@ -1241,7 +1241,8 @@
     // 玩家（名字统一在最后画一次）；跑动时播 4 帧跑步动画
     var p = g.player;
     var blink = g.hitFlash > 0 && Math.floor(g.hitFlash * 30) % 2 === 0;
-    if (!blink) {
+    // 完全体须佐已经包覆斑本体；不要再把普通斑模型画在须佐胸甲前面遮住躯干。
+    if (!blink && !(g.hero === 'madara' && g.madaraSusanooT > 0)) {
       var moving = g.input && (Math.abs(g.input.x) > 0.05 || Math.abs(g.input.y) > 0.05);
       var heroId = heroKey(g);
       var sp = SPRITES[heroId];
