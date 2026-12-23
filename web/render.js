@@ -900,10 +900,10 @@
       } else if (ef.type === 'big_boom') {
         // 大螺旋丸爆炸：蓝白冲击环
         ctx.fillStyle = hexA('#8fd8ff', 0.25 * (1 - prog));
-        ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * (0.5 + 0.5 * prog), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * 1.5 * (0.5 + 0.5 * prog), 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = hexA('#d8f4ff', 1 - prog);
         ctx.lineWidth = 10 * (1 - prog) + 2;
-        ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * (0.5 + 0.6 * prog), 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * 1.5 * (0.5 + 0.6 * prog), 0, Math.PI * 2); ctx.stroke();
       } else if (ef.type === 'kirin_bolt') {
         // 麒麟落雷：从天而降的锯齿闪电
         drawKirinBolt(ctx, ef.x, ef.y, ef.tx, ef.ty, ef.seed, ef.color, 3.2, Math.max(0, 1 - prog));
@@ -1034,13 +1034,13 @@
         continue;
       }
       if (pr.phase === 'fly') {
-        (g.hero === 'naruto' ? drawRasenshuriken(ctx, pr.x, pr.y, pr.radius, animTime * 16, 1) : drawRasengan(ctx, pr.x, pr.y, pr.radius, animTime * 16, 1));
+        (g.hero === 'naruto' ? drawRasenshuriken(ctx, pr.x, pr.y, pr.radius * 0.667, animTime * 16, 1) : drawRasengan(ctx, pr.x, pr.y, pr.radius, animTime * 16, 1));
         // 拖尾
         ctx.fillStyle = 'rgba(143,216,255,0.25)';
-        ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.radius * 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2); ctx.fill();
       } else {
         // 落地旋转：球体 + 旋转弧线 + 逐渐变大
-        (g.hero === 'naruto' ? drawRasenshuriken(ctx, pr.x, pr.y, pr.radius, animTime * 20, 1) : drawRasengan(ctx, pr.x, pr.y, pr.radius, animTime * 20, 1));
+        (g.hero === 'naruto' ? drawRasenshuriken(ctx, pr.x, pr.y, pr.radius * 0.667, animTime * 20, 1) : drawRasengan(ctx, pr.x, pr.y, pr.radius, animTime * 20, 1));
         ctx.strokeStyle = 'rgba(216,244,255,0.8)';
         ctx.lineWidth = 3;
         for (var a1 = 0; a1 < 3; a1++) {
