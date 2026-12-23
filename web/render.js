@@ -222,7 +222,7 @@
         ctx.rotate(swing * facing);
       } else {
         ctx.translate(sign * 4.7, 5);
-        ctx.rotate(swing * (far ? -1 : 1));
+        ctx.rotate(swing); // 两腿相位相差半周期，不能再按 far 额外反转，否则会同向摆动。
       }
       ctx.lineCap = 'round';
       ctx.strokeStyle = s.dark; ctx.lineWidth = 6.2;
