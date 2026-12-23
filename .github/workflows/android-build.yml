@@ -45,19 +45,26 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
 
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 忍界生存战-v3.7.3-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+
       - name: Publish APK to repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          APK=$(find / -xdev -name '*.apk' 2>/dev/null | head -1)
+          APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)
           test -n "$APK"
           ls -la "$APK"
-          TOKEN=$(printf '%s' "${GITHUB_TOKEN}" | sed 's/$/\n/' | tr -d '\n')
-          git config --global http.extraheader "AUTHORIZATION: basic $(printf "x-access-token:%s" "$GITHUB_TOKEN" | base64 -w0)"
-          mkdir -p /tmp/pub && cd /tmp/pub
+          APK_ABS=$(realpath "$APK")
+          cd /tmp
+          rm -rf pub && mkdir pub && cd pub
           git init -q
           git checkout -q --orphan apk-downloads
-          cp "$APK" "忍界生存战-v3.7.3-debug.apk"
+          cp "$APK_ABS" "忍界生存战-v3.7.3-debug.apk"
           git add .
           git -c user.name="actions-bot" -c user.email="actions@github.com" commit -qm "Update APK v3.7.3"
-          git ls-remote https://github.com/c22528457-max/Naruto.git HEAD && echo LSREMOTE_OK
-          git push -f https://github.com/c22528457-max/Naruto.git HEAD:apk-downloads && echo PUSH_OK
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/c22528457-max/Naruto.git" HEAD:apk-downloads && echo PUSH_OK
