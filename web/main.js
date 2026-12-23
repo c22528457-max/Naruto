@@ -15,6 +15,7 @@
 
   var state = { screen: 'level', hero: 'naruto', level: 0, g: null, pausePage: 'menu' };
   var gameSettings = { screenShake: true, sensitivity: 1.0 };
+  var skillCancel = { visible: false, hover: false };
   var keys = {};
   var joy = { active: false, id: null, cx: 0, cy: 0, dx: 0, dy: 0 };
   // 春野樱「樱花跃」拖动瞄准状态（世界坐标）
@@ -109,6 +110,7 @@
     clearSakuraAim();
     clearUltAim();
     clearMiniAim();
+    skillCancel.visible = false; skillCancel.hover = false;
   }
 
   function setMiniAimFrom(p) {
@@ -236,17 +238,25 @@
     if (joy.active && e.pointerId === joy.id) { joy.dx = 0; joy.dy = 0; }
   }
 
+  function isSkillCancelPoint(p) {
+    var dx = p.x - 360, dy = p.y - 270;
+    return dx * dx + dy * dy <= 92 * 92;
+  }
+  function updateSkillCancelPreview(p) {
+    skillCancel.visible = true;
+    skillCancel.hover = isSkillCancelPoint(p);
+  }
   function onPointerMove(e) {
     if (miniAim.active && e.pointerId === miniAim.id) {
-      setMiniAimFrom(worldFromEvent(e));
+      var mp = worldFromEvent(e); setMiniAimFrom(mp); updateSkillCancelPreview(mp);
       return;
     }
     if (ultAim.active && e.pointerId === ultAim.id) {
-      setUltAimFrom(worldFromEvent(e));
+      var up = worldFromEvent(e); setUltAimFrom(up); updateSkillCancelPreview(up);
       return;
     }
     if (sakuraAim.active && e.pointerId === sakuraAim.id) {
-      setSakuraAimFrom(worldFromEvent(e));
+      var sp = worldFromEvent(e); setSakuraAimFrom(sp); updateSkillCancelPreview(sp);
       return;
     }
     if (!joy.active || e.pointerId !== joy.id) return;
@@ -263,7 +273,7 @@
       var mup = worldFromEvent(e);
       var mdx = mup.x - miniAim.cx, mdy = mup.y - miniAim.cy;
       var mlen = Math.sqrt(mdx * mdx + mdy * mdy);
-      if (mlen >= 24 && state.g && state.g.mode === 'play' && !state.g.choosing && (state.g.fireballCd || 0) <= 0) {
+      if (!isSkillCancelPoint(mup) && mlen >= 24 && state.g && state.g.mode === 'play' && !state.g.choosing && (state.g.fireballCd || 0) <= 0) {
         C.castFireball(state.g, mdx, mdy);
       }
       clearMiniAim();
@@ -273,7 +283,7 @@
       var up = worldFromEvent(e);
       var udx = up.x - ultAim.cx, udy = up.y - ultAim.cy;
       var ulen = Math.sqrt(udx * udx + udy * udy);
-      if (ulen >= 24 && state.g && state.g.mode === 'play' && !state.g.choosing && state.g.skillCd <= 0) {
+      if (!isSkillCancelPoint(up) && ulen >= 24 && state.g && state.g.mode === 'play' && !state.g.choosing && state.g.skillCd <= 0) {
         C.playerSkill(state.g, udx, udy);
       }
       clearUltAim();
@@ -283,7 +293,7 @@
       var p = worldFromEvent(e);
       var adx = p.x - sakuraAim.cx, ady = p.y - sakuraAim.cy;
       var alen = Math.sqrt(adx * adx + ady * ady);
-      if (alen >= 24 && state.g && state.g.mode === 'play' && !state.g.choosing) {
+      if (!isSkillCancelPoint(p) && alen >= 24 && state.g && state.g.mode === 'play' && !state.g.choosing) {
         C.startSakuraDash(state.g, adx, ady);
       }
       clearSakuraAim();
@@ -406,6 +416,21 @@
     drawRoundRect(628,88,64,42,'rgba(8,16,23,.88)','#7c9aa8');
     ctx.fillStyle='#f2d28c'; ctx.fillRect(650,99,6,20); ctx.fillRect(664,99,6,20);
   }
+  function drawSkillCancel(ctx) {
+    if (!skillCancel.visible) return;
+    ctx.save();
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = skillCancel.hover ? 'rgba(220,55,55,.88)' : 'rgba(18,28,38,.86)';
+    ctx.strokeStyle = skillCancel.hover ? '#fff0e8' : '#ff7777';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(360,270,76,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(337,247); ctx.lineTo(383,293); ctx.moveTo(383,247); ctx.lineTo(337,293); ctx.stroke();
+    ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    ctx.fillText(skillCancel.hover ? '松开取消' : '拖到这里取消',360,370);
+    ctx.restore();
+  }
+
   function drawPauseMenu(ctx) {
     ctx.fillStyle='rgba(3,8,13,.78)'; ctx.fillRect(0,0,W,H);
     drawRoundRect(130,330,460,470,'rgba(15,28,38,.98)','#6f9caf');
@@ -445,6 +470,7 @@
       R.drawPlay(ctx, g);   // drawPlay 内部已用当前镜头绘制滚动地图背景
       R.drawHud(ctx, g);
       if (state.screen === 'play') drawPauseButton(ctx);
+      if (state.screen === 'play') drawSkillCancel(ctx);
       if (state.screen === 'paused') drawPauseMenu(ctx);
       if (state.screen === 'over') R.drawOver(ctx, g, false);
       else if (state.screen === 'win') R.drawOver(ctx, g, true);
