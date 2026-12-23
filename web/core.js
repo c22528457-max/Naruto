@@ -1158,9 +1158,28 @@
 
   function castMadaraMini(g){
     if(!g||g.hero!=='madara'||g.mode!=='play'||g.choosing||g.madaraMiniCd>0)return false;
-    var radius=245*(g.skillRadMult||1);g.madaraMiniCd=CONFIG.MADARA_MINI_CD;g.effects.push({type:'madara_double_burst',x:g.player.x,y:g.player.y,r:radius,t:0.62,ttl:0.62});
-    for(var i=g.enemies.length-1;i>=0;i--)if(dist(g.enemies[i],g.player)<=radius+g.enemies[i].radius)damageEnemy(g,i,(g.skillDamage||260)*0.72);
-    for(var j=g.minions.length-1;j>=0;j--)if(dist(g.minions[j],g.player)<=radius)g.minions.splice(j,1);setBanner(g,'双面须佐能乎！',1.2,'skill');return true;
+    g.madaraMiniCd=CONFIG.MADARA_MINI_CD;
+    if(g.madaraSusanooT>0){
+      var dx=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.x:(g.madaraFacingX||1);
+      var dy=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.y:(g.madaraFacingY||0);
+      var len=Math.sqrt(dx*dx+dy*dy)||1;dx/=len;dy/=len;
+      var sx=g.player.x,sy=g.player.y,ex=sx+dx*690,ey=sy+dy*690,hw=58;
+      g.effects.push({type:'madara_ground_crack',x:sx,y:sy,dx:dx,dy:dy,len:690,halfWidth:hw,t:1.5,ttl:1.5});
+      g.effects.push({type:'madara_susanoo_slash',x:sx,y:sy,dx:dx,dy:dy,len:690,halfWidth:hw,t:0.5,ttl:0.5});
+      var victims=[];
+      for(var q=0;q<g.enemies.length;q++){
+        var e=g.enemies[q],vx=e.x-sx,vy=e.y-sy,along=vx*dx+vy*dy,side=Math.abs(vx*(-dy)+vy*dx);
+        if(along>=0&&along<=690+e.radius&&side<=hw+e.radius)victims.push(e);
+      }
+      for(var v=victims.length-1;v>=0;v--){var ix=g.enemies.indexOf(victims[v]);if(ix>=0)damageEnemy(g,ix,(g.skillDamage||260)*1.65);}
+      setBanner(g,'须佐双刀·地裂斩！',1.4,'skill');
+      return true;
+    }
+    var radius=245*(g.skillRadMult||1);
+    g.effects.push({type:'madara_double_burst',x:g.player.x,y:g.player.y,r:radius,t:0.62,ttl:0.62});
+    for(var a=g.enemies.length-1;a>=0;a--)if(dist(g.enemies[a],g.player)<=radius+g.enemies[a].radius)damageEnemy(g,a,(g.skillDamage||260)*0.72);
+    for(var b=g.minions.length-1;b>=0;b--)if(dist(g.minions[b],g.player)<=radius)g.minions.splice(b,1);
+    setBanner(g,'双面须佐能乎！',1.2,'skill');return true;
   }
   function activateMadaraSusanoo(g){
     if(!g||g.hero!=='madara'||g.mode!=='play'||g.choosing||g.skillCd>0)return false;
