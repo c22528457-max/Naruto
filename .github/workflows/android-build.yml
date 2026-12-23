@@ -139,7 +139,7 @@ jobs:
           assert.ok(Math.abs(g.attackCdMax - 0.55 * 64 / 27) < 1e-9);
           const pool = C.upgradePool(g).map(x => x.id);
           assert.ok(!pool.includes('skrad') && !pool.includes('multi'));
-          g.enemies = [{id:991,x:g.player.x+90,y:g.player.y,radius:10,hp:100,maxHp:100,speed:0,kind:'test',color:'#fff'},{id:992,x:g.player.x-100,y:g.player.y+10,radius:10,hp:100,maxHp:100,speed:0,kind:'test',color:'#fff'}];
+          g.enemies = [{id:991,x:g.player.x+90,y:g.player.y,radius:10,hp:1,maxHp:1,speed:0,kind:'test',color:'#fff'},{id:992,x:g.player.x-100,y:g.player.y+10,radius:10,hp:1,maxHp:1,speed:0,kind:'test',color:'#fff'}];
           assert.equal(C.playerAttack(g), true);
           assert.ok(g.madaraNormalAttackAnim > 0);
           const mini=C.createGame('madara');assert.equal(C.castMadaraMini(mini),true);assert.ok(mini.madaraSkillLock>0);
@@ -157,12 +157,12 @@ jobs:
           const g = C.createGame('madara');
           assert.ok(Math.abs(g.attackCdMax - 0.55 * 64 / 27) < 1e-9, 'normal attack rate is reduced another 25%');
           g.input={x:-1,y:0};
-          g.enemies=[{id:801,x:g.player.x+90,y:g.player.y,radius:10,hp:100,maxHp:100,speed:0,kind:'test',color:'#fff'},{id:802,x:g.player.x-90,y:g.player.y,radius:10,hp:100,maxHp:100,speed:0,kind:'test',color:'#fff'}];
+          g.enemies=[{id:801,x:g.player.x+90,y:g.player.y,radius:10,hp:1,maxHp:1,speed:0,kind:'test',color:'#fff'},{id:802,x:g.player.x-90,y:g.player.y,radius:10,hp:1,maxHp:1,speed:0,kind:'test',color:'#fff'}];
           assert.equal(C.playerAttack(g),true);
           assert.equal(g.enemies.length,0,'normal Madara AOE hits enemies around him regardless of facing');
           assert.ok(Math.abs(g.madaraFacingX-1)<1e-9,'normal attack aims at nearest enemy automatically');
           const auto=C.createGame('madara'); auto.input={x:-1,y:0};
-          auto.enemies=[{id:803,x:auto.player.x+90,y:auto.player.y,radius:10,hp:100,maxHp:100,speed:0,kind:'test',color:'#fff'}];
+          auto.enemies=[{id:803,x:auto.player.x+90,y:auto.player.y,radius:10,hp:1,maxHp:1,speed:0,kind:'test',color:'#fff'}];
           C.update(auto,0.1);
           assert.equal(auto.enemies.length,0,'normal auto-attack acquires targets behind facing');
           const full=C.createGame('madara'); C.activateMadaraSusanoo(full);
