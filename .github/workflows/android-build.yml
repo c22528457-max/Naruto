@@ -47,7 +47,7 @@ jobs:
           assert.equal(C.isPlayerInvulnerable(half), true);
           const meteor = C.createGame('madara');
           assert.equal(C.playerSkill(meteor), true);
-          assert.equal(meteor.madaraMeteor.t, 3.2);
+          assert.equal(meteor.madaraMeteor.t, 5.4);
           const full = C.createGame('madara');
           assert.equal(C.activateMadaraSusanoo(full), true);
           full.enemies = [{id:999,x:full.player.x+80,y:full.player.y,radius:12,hp:500,maxHp:500,speed:0,kind:'test',color:'#fff'}];
@@ -80,11 +80,11 @@ jobs:
           const ult = C.createGame('madara');
           assert.equal(C.playerSkill(ult), true);
           assert.ok(ult.madaraMeteor && ult.madaraMeteor.t > 1.4);
-          assert.ok(ult.effects.some(e => e.type === 'madara_double_susanoo_ult'));
+          assert.ok(ult.effects.some(e => e.type === 'madara_ult_half_susanoo'));
           assert.ok(ult.effects.some(e => e.type === 'madara_meteor'));
           for (let i = 0; i < 15; i++) C.update(ult, 0.05);
           assert.ok(ult.madaraMeteor, 'meteor must stay airborne before impact');
-          for (let i = 0; i < 50; i++) C.update(ult, 0.05);
+          for (let i = 0; i < 95; i++) C.update(ult, 0.05);
           assert.equal(ult.madaraMeteor, null, 'meteor must finish its fall');
           assert.ok(ult.effects.some(e => e.type === 'madara_meteor_impact'));
           const full = C.createGame('madara');
@@ -153,6 +153,34 @@ jobs:
           const mini=C.createGame('madara');assert.equal(C.castMadaraMini(mini),true);assert.ok(mini.madaraSkillLock>0);
           const ult=C.createGame('madara');assert.equal(C.playerSkill(ult),true);assert.ok(ult.madaraSkillLock>0);
           console.log('Madara v4.0.6 renderer and targeting checks passed');
+          NODE
+
+
+      - name: Validate Madara v4.0.7 Ten Tails meteor ultimate
+        run: |
+          node --check web/core.js
+          node --check web/render.js
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const C = require('./web/core.js');
+          const g = C.createGame('madara');
+          const px = g.player.x, py = g.player.y;
+          assert.equal(C.playerSkill(g), true);
+          assert.equal(g.madaraMeteor.t, 5.4);
+          assert.equal(g.madaraMeteor.startY, py - 2450);
+          assert.equal(g.madaraMeteor.targetY, py - 750);
+          assert.equal(g.madaraSkillLock, 5.65);
+          assert.equal(g.madaraMiniLock, 5.4);
+          assert.ok(g.effects.some(e => e.type === 'madara_ult_half_susanoo'), 'ultimate must reuse the half-body Susanoo visual');
+          assert.ok(!g.effects.some(e => e.type === 'madara_double_susanoo_ult'), 'old double-face Susanoo must not appear');
+          const meteorFx = g.effects.find(e => e.type === 'madara_meteor');
+          assert.equal(meteorFx.startY, py - 2450);
+          assert.equal(meteorFx.targetY, py - 750);
+          for (let i = 0; i < 108; i++) C.update(g, 0.05);
+          assert.equal(g.madaraMeteor, null, 'meteor impacts after the slow fall');
+          assert.ok(g.madaraMeteorFlash > 1.8, 'impact triggers a long whiteout flash');
+          assert.ok(g.effects.some(e => e.type === 'madara_meteor_impact'), 'impact explosion is created');
+          console.log('Madara v4.0.7 meteor ultimate checks passed');
           NODE
 
       - name: Validate Madara v4.0.6 full-body directional Susanoo rendering
