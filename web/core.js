@@ -1070,7 +1070,7 @@
     var dmg = g.skillDamage || h.skillDamage;
     g.skillCd = g.skillCdMax || h.skillCd;
     g.skillFlash = 0.35;
-    if(g.hero==='madara'){var meteorDuration=8.0;var meteorStartY=g.player.y-4200;var meteorTargetY=g.player.y-1180;g.madaraSkillLock=Math.max(g.madaraSkillLock||0,meteorDuration+0.25);g.madaraMiniLock=meteorDuration;g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraMeteor={x:g.player.x,y:g.player.y,startY:meteorStartY,targetY:meteorTargetY,t:meteorDuration,ttl:meteorDuration,duration:meteorDuration,hit:false};g.effects.push({type:'madara_ult_half_susanoo',x:g.player.x,y:g.player.y,t:meteorDuration,ttl:meteorDuration});g.effects.push({type:'madara_meteor',x:g.player.x,y:g.player.y,startY:meteorStartY,targetY:meteorTargetY,t:meteorDuration,ttl:meteorDuration});triggerScreenShake(g,0.75,0.8);setBanner(g,'天碍震星！巨型陨石正从头顶突破大气层！',2.4,'skill');return true;}
+    if(g.hero==='madara'){var meteorDuration=2.0;var meteorStartY=g.player.y-4200;var meteorTargetY=g.player.y-1180;g.madaraSkillLock=Math.max(g.madaraSkillLock||0,meteorDuration+1.0);g.madaraMiniLock=meteorDuration+1.0;g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraMeteor={x:g.player.x,y:g.player.y,startY:meteorStartY,targetY:meteorTargetY,t:meteorDuration,ttl:meteorDuration,duration:meteorDuration,hit:false};g.effects.push({type:'madara_ult_half_susanoo',x:g.player.x,y:g.player.y,t:meteorDuration+1.0,ttl:meteorDuration+1.0});g.effects.push({type:'madara_meteor',x:g.player.x,y:g.player.y,startY:meteorStartY,targetY:meteorTargetY,t:meteorDuration,ttl:meteorDuration});triggerScreenShake(g,0.75,0.8);setBanner(g,'天碍震星！巨型陨石正从头顶突破大气层！',2.4,'skill');return true;}
 
     if (g.hero === 'naruto') {
       // 鸣人奥义：大螺旋丸 —— 沿拖动方向飞到落点，落地后原地旋转、变大 50%，再爆炸
@@ -1204,8 +1204,8 @@
     if(m.t<=0&&!m.hit){m.hit=true;
       for(var i=g.enemies.length-1;i>=0;i--)damageEnemy(g,i,999999,true);
       for(var j=g.minions.length-1;j>=0;j--)g.minions.splice(j,1);
-      g.effects.push({type:'madara_meteor_impact',x:m.x,y:m.y,r:2650*(g.skillRadMult||1),t:3.2,ttl:3.2});
-      g.madaraMeteorFlash=2.6;g.screenFlash=1.0;g.screenFlashMax=1.0;
+      g.effects.push({type:'madara_meteor_impact',x:m.x,y:m.y,r:2650*(g.skillRadMult||1),t:1.0,ttl:1.0});
+      g.madaraMeteorFlash=0.85;g.screenFlash=1.0;g.screenFlashMax=1.0;
       triggerScreenShake(g,1.8,2.4);g.madaraMeteor=null;
     }
   }
