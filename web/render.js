@@ -2075,42 +2075,60 @@
     var x = p.x, y = p.y, r = p.radius || 34;
     var sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1;
     var ang = Math.atan2(p.vy, p.vx);
+    // 飞行时产生轻微上下摆动、脉冲缩放与持续旋转，让火球有明显的运动感。
+    var pulse = 1 + Math.sin(animTime * 18) * 0.075;
+    var bob = Math.sin(animTime * 22) * 2.5;
+    var spin = animTime * 8;
+    y += bob;
+    r *= pulse;
     ctx.save();
-    // 拖尾火舌（沿反方向拉长）
+    // 多层动态尾焰：随飞行速度拉长，火舌不断抖动并向后喷射。
     ctx.translate(x, y); ctx.rotate(ang);
-    var tail = ctx.createLinearGradient(0, 0, -r * 3.4, 0);
-    tail.addColorStop(0, 'rgba(255,190,70,0.85)');
-    tail.addColorStop(0.45, 'rgba(255,110,30,0.45)');
-    tail.addColorStop(1, 'rgba(200,50,10,0)');
+    var tailLen = r * (3.1 + Math.sin(animTime * 20) * 0.35);
+    var tail = ctx.createLinearGradient(0, 0, -tailLen, 0);
+    tail.addColorStop(0, 'rgba(255,235,130,0.98)');
+    tail.addColorStop(0.28, 'rgba(255,150,45,0.82)');
+    tail.addColorStop(0.68, 'rgba(255,75,18,0.38)');
+    tail.addColorStop(1, 'rgba(200,35,5,0)');
     ctx.fillStyle = tail;
     ctx.beginPath();
-    ctx.moveTo(0, -r * 0.95);
-    ctx.quadraticCurveTo(-r * 1.8, -r * 0.5, -r * 3.4, 0);
-    ctx.quadraticCurveTo(-r * 1.8, r * 0.5, 0, r * 0.95);
+    ctx.moveTo(0, -r * 0.88);
+    ctx.quadraticCurveTo(-tailLen * 0.38, -r * (0.9 + Math.sin(animTime * 17) * 0.16), -tailLen, Math.sin(animTime * 13) * r * 0.18);
+    ctx.quadraticCurveTo(-tailLen * 0.38, r * (0.9 + Math.cos(animTime * 16) * 0.16), 0, r * 0.88);
     ctx.closePath(); ctx.fill();
+    // 两道短促的喷射火舌。
+    for (var t = 0; t < 2; t++) {
+      var flick = Math.sin(animTime * 25 + t * 2.4);
+      ctx.fillStyle = t ? 'rgba(255,90,20,0.55)' : 'rgba(255,220,100,0.75)';
+      ctx.beginPath();
+      ctx.ellipse(-r * (1.25 + t * 0.7), flick * r * 0.25, r * (1.15 + Math.abs(flick) * 0.25), r * (0.2 + t * 0.06), flick * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
-    // 火球本体：径向渐变 + 跳动火舌
+    // 火球本体持续旋转，外圈火焰沿切线流动。
     ctx.save();
-    var g1 = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r * 1.35);
-    g1.addColorStop(0, '#fff6cf');
+    ctx.translate(x, y);
+    ctx.rotate(spin);
+    var g1 = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r * 1.35);
+    g1.addColorStop(0, '#fffbe0');
     g1.addColorStop(0.3, '#ffd75e');
     g1.addColorStop(0.62, '#ff8a2a');
     g1.addColorStop(1, 'rgba(190,45,10,0.5)');
     ctx.fillStyle = g1;
-    ctx.beginPath(); ctx.arc(x, y, r * 1.05, 0, Math.PI * 2); ctx.fill();
-    for (var i = 0; i < 7; i++) {
-      var a = animTime * 6 + i * 0.9;
-      var len = r * (1.25 + 0.35 * Math.abs(Math.sin(animTime * 9 + i)));
-      ctx.strokeStyle = 'rgba(255,' + (150 + (i % 3) * 30) + ',60,0.75)';
-      ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2); ctx.fill();
+    for (var i = 0; i < 9; i++) {
+      var a = animTime * 5 + i * Math.PI * 2 / 9;
+      var len = r * (1.18 + 0.42 * Math.abs(Math.sin(animTime * 12 + i)));
+      ctx.strokeStyle = i % 2 ? 'rgba(255,115,35,0.8)' : 'rgba(255,220,105,0.9)';
+      ctx.lineWidth = 4 + (i % 3);
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7);
-      ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      ctx.moveTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72);
+      ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(255,252,235,0.92)';
-    ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.32, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,252,235,0.96)';
+    ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.32, r * 0.22, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
