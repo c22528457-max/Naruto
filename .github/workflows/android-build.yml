@@ -239,7 +239,7 @@ jobs:
             echo "## APK locate"
             find . -name '*.apk' -type f 2>/dev/null | head -20
             echo "--- all"
-            find / -xdev -name '*.apk' 2>/dev/null | head -20
+            find android/app/build/outputs/apk -name '*.apk' -type f 2>/dev/null | head -20
             echo "--- build dir"
             ls -la android/app/build 2>/dev/null || true
             ls -la android/app/build/outputs 2>/dev/null || true
