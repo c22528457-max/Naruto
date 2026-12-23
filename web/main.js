@@ -22,6 +22,7 @@
   var ultAim = { active: false, id: null, cx: 0, cy: 0, dx: 0, dy: 0 };
   // 佐助小技能「火遁·豪火球」拖动瞄准状态（世界坐标）
   var miniAim = { active: false, id: null, cx: 0, cy: 0, dx: 0, dy: 0 };
+  var madaraUltPress={active:false,id:null,started:0};
   var attackHeld = false, skillHeld = false;  // 已废弃：攻击/奥义改为自动，保留变量避免其它引用报错
   var lastT = 0;
 
@@ -175,9 +176,10 @@
       return;
     }
     // v3.7.3 小技能按钮：佐助「火遁·豪火球」（按住拖动瞄准，松手发射）、鸣人「影分身之术」（点击释放）。
-    if (state.g && (state.g.hero === 'sasuke' || state.g.hero === 'naruto') &&
+    if (state.g && (state.g.hero === 'sasuke' || state.g.hero === 'naruto' || state.g.hero === 'madara') &&
         R.hitCircle(p, R.MINI_BTN, R.MINI_BTN.r + 8)) {
-      if (state.g.hero === 'sasuke') {
+      if (state.g.hero === 'madara') { C.castMadaraMini(state.g);
+      } else if (state.g.hero === 'sasuke') {
         if ((state.g.fireballCd || 0) <= 0 && state.g.mode === 'play' && !state.g.choosing && !miniAim.active) {
           miniAim.active = true; miniAim.id = e.pointerId;
           miniAim.cx = p.x; miniAim.cy = p.y; miniAim.dx = 0; miniAim.dy = 0;
@@ -188,7 +190,9 @@
       }
       return;
     }
-    // 奥义按钮（所有角色）：柱间/斑点击立即释放；鸣人/佐助/小樱按住拖动、松手释放。
+    // 斑奥义：短按天碍震星，长按 0.5 秒完全体须佐。
+    if(state.g&&state.g.hero==='madara'&&R.hitCircle(p,R.ATTACK_BTN,R.ATTACK_BTN.r+8)){if(state.g.skillCd<=0&&state.g.mode==='play'){madaraUltPress.active=true;madaraUltPress.id=e.pointerId;madaraUltPress.started=Date.now();}return;}
+    // 其余角色奥义。
     if (state.g && R.hitCircle(p, R.ATTACK_BTN, R.ATTACK_BTN.r + 8)) {
       if (C.isDragSkill(state.g.hero)) {
         if (state.g.skillCd <= 0 && !state.g.sakuraDash && !ultAim.active) {
@@ -233,6 +237,7 @@
   }
 
   function onPointerUp(e) {
+    if(madaraUltPress.active&&e.pointerId===madaraUltPress.id){var held=Date.now()-madaraUltPress.started;if(state.g&&state.g.hero==='madara'&&state.g.mode==='play'&&!state.g.choosing&&state.g.skillCd<=0){if(held>=500)C.activateMadaraSusanoo(state.g);else C.playerSkill(state.g);}madaraUltPress.active=false;madaraUltPress.id=null;return;}
     if (miniAim.active && e.pointerId === miniAim.id) {
       var mup = worldFromEvent(e);
       var mdx = mup.x - miniAim.cx, mdy = mup.y - miniAim.cy;
@@ -268,6 +273,7 @@
     }
   }
   function onPointerCancel(e) {
+    if(madaraUltPress.active&&e.pointerId===madaraUltPress.id){madaraUltPress.active=false;madaraUltPress.id=null;return;}
     if (miniAim.active && e.pointerId === miniAim.id) { clearMiniAim(); return; }
     if (ultAim.active && e.pointerId === ultAim.id) { clearUltAim(); return; }
     if (sakuraAim.active && e.pointerId === sakuraAim.id) { clearSakuraAim(); return; }

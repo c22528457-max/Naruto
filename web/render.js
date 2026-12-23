@@ -905,6 +905,15 @@
 
   /* ---------------- 战斗画面 ---------------- */
 
+  function drawMadaraSusanoo(ctx,g){
+    var p=g.player,pulse=0.5+0.5*Math.sin(animTime*8);ctx.save();ctx.translate(p.x,p.y);
+    var aura=ctx.createRadialGradient(0,0,20,0,0,150);aura.addColorStop(0,'rgba(55,158,255,0.04)');aura.addColorStop(0.72,'rgba(55,158,255,0.18)');aura.addColorStop(1,'rgba(35,105,220,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,150,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(90,190,255,'+(0.72+0.2*pulse)+')';ctx.lineWidth=8;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(-18,-30);ctx.lineTo(-55,-76);ctx.lineTo(-84,-55);ctx.lineTo(-78,4);ctx.moveTo(18,-30);ctx.lineTo(55,-76);ctx.lineTo(84,-55);ctx.lineTo(78,4);ctx.moveTo(-32,-18);ctx.lineTo(-24,42);ctx.lineTo(0,58);ctx.lineTo(24,42);ctx.lineTo(32,-18);ctx.stroke();
+    ctx.fillStyle='rgba(35,105,190,0.30)';ctx.beginPath();ctx.moveTo(-35,-35);ctx.lineTo(0,-58);ctx.lineTo(35,-35);ctx.lineTo(28,42);ctx.lineTo(0,56);ctx.lineTo(-28,42);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(155,224,255,0.95)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-18,-42);ctx.lineTo(0,-65);ctx.lineTo(18,-42);ctx.moveTo(-28,-12);ctx.lineTo(0,8);ctx.lineTo(28,-12);ctx.stroke();
+    for(var sd=-1;sd<=1;sd+=2){ctx.save();ctx.translate(sd*75,-18);ctx.rotate(sd*0.48);ctx.strokeStyle='rgba(105,202,255,0.95)';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sd*8,104);ctx.stroke();ctx.strokeStyle='rgba(220,248,255,0.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(sd*8,104);ctx.stroke();ctx.restore();}ctx.restore();
+  }
+
   function drawPlay(ctx, g) {
     var cam = camPos(g);
     var ms = CFG.MAP_SCALE;
@@ -982,6 +991,8 @@
       ctx.fillStyle = '#e34b4b';
       rr(ctx, e2.x - bw / 2, e2.y - e2.radius - 26, Math.max(2, bw * Math.max(0, e2.hp / e2.maxHp)), 9, 4); ctx.fill();
     }
+
+    if(g.hero==='madara'&&g.madaraSusanooT>0)drawMadaraSusanoo(ctx,g);
 
     // 玩家（名字统一在最后画一次）；跑动时播 4 帧跑步动画
     var p = g.player;
@@ -1077,6 +1088,11 @@
         ctx.strokeStyle = hexA('#5da66c', 0.7 * (1 - prog));
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * 0.75, 0, Math.PI * 2); ctx.stroke();
+      } else if(ef.type==='madara_scythe'){var sx=ef.dx||1,sy=ef.dy||0,snx=-sy,sny=sx;ctx.save();ctx.lineCap='round';ctx.strokeStyle=hexA('#b9c3cc',1-prog);ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(ef.x+sx*22-snx*30,ef.y+sy*22-sny*30);ctx.quadraticCurveTo(ef.x+sx*95+snx*55,ef.y+sy*95+sny*55,ef.x+sx*120+snx*8,ef.y+sy*120+sny*8);ctx.stroke();ctx.restore();
+      } else if(ef.type==='madara_blade_fan'){ctx.save();ctx.translate(ef.x,ef.y);ctx.rotate(Math.atan2(ef.dy,ef.dx));ctx.fillStyle='rgba(65,169,255,'+(0.22*(1-prog))+')';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,205,-1.95,1.95);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(160,225,255,'+(0.9*(1-prog))+')';ctx.lineWidth=12;ctx.beginPath();ctx.arc(0,0,178,-1.95,1.95);ctx.stroke();ctx.restore();
+      } else if(ef.type==='madara_double_burst'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(80,185,255,'+(0.95*(1-prog))+')';ctx.lineWidth=12*(1-prog)+2;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*(0.25+0.75*prog),0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(210,245,255,'+(0.75*(1-prog))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*(0.15+0.7*prog),0,Math.PI*2);ctx.stroke();ctx.restore();
+      } else if(ef.type==='madara_meteor'){var mr=ef.t/ef.ttl,mx=ef.x+180*(1-mr),my=ef.y-520*(1-mr);ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(110,190,255,'+(0.85*(1-prog))+')';ctx.lineWidth=28;ctx.beginPath();ctx.moveTo(mx-28,my-70);ctx.lineTo(mx+10,my+100);ctx.stroke();var mg=ctx.createRadialGradient(mx,my,4,mx,my,90);mg.addColorStop(0,'rgba(245,252,255,0.98)');mg.addColorStop(0.35,'rgba(115,190,255,0.85)');mg.addColorStop(1,'rgba(35,90,180,0)');ctx.fillStyle=mg;ctx.beginPath();ctx.arc(mx,my,90,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(70,85,110,0.95)';ctx.beginPath();ctx.moveTo(mx-48,my-25);ctx.lineTo(mx-28,my-75);ctx.lineTo(mx+26,my-90);ctx.lineTo(mx+62,my-42);ctx.lineTo(mx+45,my+20);ctx.lineTo(mx-18,my+34);ctx.closePath();ctx.fill();ctx.restore();
+      } else if(ef.type==='madara_susanoo_on'||ef.type==='madara_rebirth'){ctx.save();ctx.strokeStyle='rgba(85,185,255,'+(0.9*(1-prog))+')';ctx.lineWidth=9*(1-prog)+2;for(var rr2=0;rr2<3;rr2++){ctx.beginPath();ctx.arc(ef.x,ef.y,40+rr2*30+prog*90,0,Math.PI*2);ctx.stroke();}ctx.restore();
       } else if (ef.type === 'susanoo') {
         // 须佐能乎：暗红色巨臂横扫
         ctx.strokeStyle = hexA('#9a4a4a', 1 - prog);
@@ -1319,7 +1335,7 @@
     ctx.strokeStyle = ultAiming ? '#e1f5ff' : (ready ? 'rgba(160,220,255,0.7)' : 'rgba(255,255,255,0.18)'); ctx.lineWidth = ultAiming ? 4 : 3;
     ctx.beginPath(); ctx.arc(bx, by, 76, 0, Math.PI * 2); ctx.stroke();
     center(ctx, ready ? '奥义' : (g.skillCd.toFixed(1) + 's'), bx, by + 8, 24, '#ffffff', 'rgba(0,0,0,0.35)');
-    var ultHint = ready ? (dragSkill ? (ultAiming ? '松手释放' : '按住拖动') : '点击释放') : '冷却中';
+    var ultHint = ready ? (g.hero==='madara' ? '短按天碍震星 / 长按须佐' : (dragSkill ? (ultAiming ? '松手释放' : '按住拖动') : '点击释放')) : '冷却中';
     if (dragSkill && ready) {
       if (g.hero === 'sasuke') ultHint = ultAiming ? '松手落雷' : '拖动选点';
       else if (g.hero === 'sakura') ultHint = ultAiming ? '松手出拳' : '拖动瞄准';
@@ -1376,17 +1392,15 @@
     }
 
     // v3.7.3：小技能（佐助 火遁·豪火球 / 鸣人 影分身之术），按住拖动松手释放。
-    if (g.hero === 'sasuke' || g.hero === 'naruto') {
-      drawMiniButton(ctx, g);
-    }
+    if (g.hero === 'sasuke' || g.hero === 'naruto' || g.hero === 'madara') drawMiniButton(ctx, g);
   }
 
   // 小技能按钮：同样“按住拖动、松手释放”；冷却时显示倒计时。
   function drawMiniButton(ctx, g) {
     var mx = MINI_BTN.x, my = MINI_BTN.y, mr = 58;
-    var isSasuke = g.hero === 'sasuke';
-    var cd = isSasuke ? (g.fireballCd || 0) : (g.shadowCloneCd || 0);
-    var cdMax = isSasuke ? CFG.FIREBALL_CD : CFG.SHADOW_CLONE_CD;
+    var isSasuke = g.hero === 'sasuke', isMadara = g.hero === 'madara';
+    var cd = isSasuke ? (g.fireballCd || 0) : (isMadara ? (g.madaraMiniCd || 0) : (g.shadowCloneCd || 0));
+    var cdMax = isSasuke ? CFG.FIREBALL_CD : (isMadara ? CFG.MADARA_MINI_CD : CFG.SHADOW_CLONE_CD);
     var ready = cd <= 0.001;
     var aiming = isSasuke && g.fireballAim && g.fireballAim.active;
     ctx.save();
@@ -1403,7 +1417,7 @@
     ctx.strokeStyle = aiming ? '#ffd9a6' : (ready ? (isSasuke ? 'rgba(255,170,90,0.85)' : 'rgba(255,220,150,0.85)') : 'rgba(255,255,255,0.18)');
     ctx.lineWidth = aiming ? 4 : 3;
     ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.stroke();
-    center(ctx, isSasuke ? '火球' : '分身', mx, my - 2, 22, '#ffffff', 'rgba(0,0,0,0.45)');
+    center(ctx, isSasuke ? '火球' : (isMadara ? '双面须佐' : '分身'), mx, my - 2, isMadara ? 15 : 22, '#ffffff', 'rgba(0,0,0,0.45)');
     var hint = ready ? (isSasuke ? (aiming ? '松手发射' : '拖动瞄准') : '点击释放') : (cd.toFixed(1) + 's');
     center(ctx, hint, mx, my + 24, 14, aiming ? '#ffffff' : (ready ? '#ffe0b8' : '#cfc6bb'), 'rgba(0,0,0,0.5)');
     // 鸣人：显示当前分身数量与继承比例

@@ -29,7 +29,8 @@
     ATTACK_AUTO: true,
     SKILL_CD_NARUTO: 8.0,
     SKILL_CD_HASHIRAMA: 12.0,
-    KIRIN_CD: 20.0,             // 佐助奥义冷却（原 9 秒）
+    KIRIN_CD: 20.0,
+    MADARA_ULT_CD: 30.0, MADARA_MINI_CD: 9.0, MADARA_SUSANOO_DURATION: 10.0,             // 佐助奥义冷却（原 9 秒）
     KIRIN_FALL: 0.8,            // 麒麟从天而降的动画时长
     KIRIN_TICK_INTERVAL: 0.4,   // 落地后每段雷电的间隔
     KIRIN_TICKS: 5,             // 共 5 段持续雷电伤害（合计等于原 200 伤害）
@@ -202,8 +203,8 @@
     },
     madara: {
       name: '宇智波斑', skillName: '须佐能乎', color: '#9a4a4a',
-      skillCd: 11.0, skillRadius: 380, skillDamage: 260,
-      skillDesc: '须佐能乎 · 大范围 260 伤害'
+      skillCd: CONFIG.MADARA_ULT_CD, skillRadius: 99999, skillDamage: 99999,
+      skillDesc: '短按天碍震星 · 长按完全体须佐能乎 10 秒', miniName: '双面须佐能乎', miniDesc: '蓝色双面须佐 · 自身周围中范围斩击'
     }
   };
 
@@ -279,7 +280,8 @@
       shadowLevel: 0,                               // 影分身之术等级（升级提升数量与继承属性）
       shadowClones: [],                             // 鸣人影分身
       cloneId: 1,
-      playerAtkStyle: ''
+      playerAtkStyle: '',
+      madaraSusanooT: 0, madaraMiniCd: 0, madaraRebornUsed: false, madaraFacingX: 1, madaraFacingY: 0, madaraMeteor: null
     };
     refreshDerived(g);
     return g;
@@ -724,6 +726,16 @@
 
   function playerAttack(g) {
     if (g.attackCd > 0 || g.mode !== 'play' || g.choosing) return false;
+    if (g.hero === 'madara') {
+      g.attackCd=g.attackCdMax||CONFIG.ATTACK_CD;
+      var mdx=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.x:(g.madaraFacingX||1),mdy=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.y:(g.madaraFacingY||0);
+      var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;var ma=Math.atan2(mdy,mdx),full=g.madaraSusanooT>0,mr=full?205:(g.attackRange||CONFIG.ATTACK_RANGE),hits=[];
+      for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius)continue;if(full){var da=Math.atan2(vy,vx)-ma;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>Math.PI*0.62)continue;}hits.push({i:mi,d:dd});}
+      hits.sort(function(a,b){return a.d-b.d;});
+      if(full){g.effects.push({type:'madara_blade_fan',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.34,ttl:0.34});for(var mf=hits.length-1;mf>=0;mf--)damageEnemy(g,hits[mf].i,(g.attackDmg||30)*2);}
+      else{var near=hits.length?g.enemies[hits[0].i]:null;g.effects.push({type:'madara_scythe',x:g.player.x,y:g.player.y,tx:near?near.x:g.player.x+mdx*80,ty:near?near.y:g.player.y+mdy*80,dx:mdx,dy:mdy,t:0.28,ttl:0.28});if(near)damageEnemy(g,hits[0].i,(g.attackDmg||30)*1.35);}
+      return true;
+    }
     if (g.hero === 'sakura') return sakuraAttackNow(g);
     g.attackCd = g.attackCdMax || CONFIG.ATTACK_CD;
     var dmg = g.attackDmg || 30;
@@ -1051,6 +1063,7 @@
     var dmg = g.skillDamage || h.skillDamage;
     g.skillCd = g.skillCdMax || h.skillCd;
     g.skillFlash = 0.35;
+    if(g.hero==='madara'){g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraMeteor={x:g.player.x,y:g.player.y,t:0,ttl:1.55};g.effects.push({type:'madara_meteor',x:g.player.x,y:g.player.y,t:0,ttl:1.55});for(var mm=g.enemies.length-1;mm>=0;mm--)damageEnemy(g,mm,999999,true);for(var mn=g.minions.length-1;mn>=0;mn--)g.minions.splice(mn,1);triggerScreenShake(g,0.85,1.3);setBanner(g,'天碍震星！',2,'skill');return true;}
 
     if (g.hero === 'naruto') {
       // 鸣人奥义：大螺旋丸 —— 沿拖动方向飞到落点，落地后原地旋转、变大 50%，再爆炸
@@ -1141,6 +1154,18 @@
     g.effects.push({ type: 'nova', x: g.player.x, y: g.player.y, r: radius, t: 0.45, ttl: 0.45, color: h.color });
     setBanner(g, h.skillName + '！', 1.4, 'skill');
     return true;
+  }
+
+  function castMadaraMini(g){
+    if(!g||g.hero!=='madara'||g.mode!=='play'||g.choosing||g.madaraMiniCd>0)return false;
+    var radius=245*(g.skillRadMult||1);g.madaraMiniCd=CONFIG.MADARA_MINI_CD;g.effects.push({type:'madara_double_burst',x:g.player.x,y:g.player.y,r:radius,t:0.62,ttl:0.62});
+    for(var i=g.enemies.length-1;i>=0;i--)if(dist(g.enemies[i],g.player)<=radius+g.enemies[i].radius)damageEnemy(g,i,(g.skillDamage||260)*0.72);
+    for(var j=g.minions.length-1;j>=0;j--)if(dist(g.minions[j],g.player)<=radius)g.minions.splice(j,1);setBanner(g,'双面须佐能乎！',1.2,'skill');return true;
+  }
+  function activateMadaraSusanoo(g){
+    if(!g||g.hero!=='madara'||g.mode!=='play'||g.choosing||g.skillCd>0)return false;
+    g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraSusanooT=CONFIG.MADARA_SUSANOO_DURATION;
+    g.effects.push({type:'madara_susanoo_on',x:g.player.x,y:g.player.y,t:0,ttl:0.9});setBanner(g,'完全体须佐能乎！无敌 10 秒',2,'skill');triggerScreenShake(g,0.45,0.9);return true;
   }
 
   /* ---------------- v3.7.3：宇智波佐助 小技能「火遁·豪火球」 ---------------- */
@@ -1664,6 +1689,8 @@
     g.sakuraJumpCd = Math.max(0, (g.sakuraJumpCd || 0) - dt);
     g.fireballCd = Math.max(0, (g.fireballCd || 0) - dt);
     g.shadowCloneCd = Math.max(0, (g.shadowCloneCd || 0) - dt);
+    g.madaraMiniCd = Math.max(0, (g.madaraMiniCd || 0) - dt);
+    if (g.madaraSusanooT > 0) g.madaraSusanooT = Math.max(0, g.madaraSusanooT - dt);
     g.skillFlash = Math.max(0, g.skillFlash - dt);
     g.hitFlash = Math.max(0, g.hitFlash - dt);
     g.screenShake = Math.max(0, (g.screenShake || 0) - dt);
@@ -2138,9 +2165,10 @@
     // 胜负一旦确定，本帧后续伤害不能把已胜利/已结束的结果覆盖掉。
     if (g.mode !== 'play') return;
     // 樱花跃冲刺期间全程无敌：任何来源的伤害（接触、红圈、犀牛冲撞、弹道）都不生效。
-    if (CONFIG.SAKURA_JUMP_INVULN && isPlayerInvulnerable(g)) return;
+    if ((CONFIG.SAKURA_JUMP_INVULN && isPlayerInvulnerable(g)) || (g.hero==='madara' && g.madaraSusanooT>0)) return;
     g.player.hp -= dmg;
     g.hitFlash = 0.15;
+    if(g.player.hp<=0&&g.hero==='madara'&&!g.madaraRebornUsed){g.madaraRebornUsed=true;g.player.hp=Math.max(1,Math.ceil(g.player.maxHp*0.65));g.hitFlash=0;g.effects.push({type:'madara_rebirth',x:g.player.x,y:g.player.y,t:0,ttl:1});setBanner(g,'秽土转生！斑复活了',2.6,'skill');return;}
     if (g.player.hp <= 0) {
       g.player.hp = 0;
       g.mode = 'over';
@@ -2199,6 +2227,7 @@
     // v3.7.3
     castFireball: castFireball, fireballRange: fireballRange, fireballExplosionRadius: fireballExplosionRadius,
     castShadowClones: castShadowClones, shadowCloneCount: shadowCloneCount, shadowCloneInherit: shadowCloneInherit,
+    castMadaraMini: castMadaraMini, activateMadaraSusanoo: activateMadaraSusanoo,
     isPlayerInvulnerable: isPlayerInvulnerable, ultBgAlpha: ultBgAlpha, ultShakeAmp: ultShakeAmp,
     startUltFx: startUltFx, endUltFx: endUltFx, scheduleTripleShake: scheduleTripleShake,
     SHADOW_UPGRADE: SHADOW_UPGRADE, upgradePool: upgradePool
