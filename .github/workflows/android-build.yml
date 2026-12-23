@@ -99,7 +99,7 @@ jobs:
           console.log('Madara 3.9.6 behavior checks passed');
           NODE
 
-      - name: Validate Madara v3.9.8
+      - name: Validate Madara v3.9.9
         run: |
           node --check web/core.js
           node --check web/render.js
@@ -119,10 +119,15 @@ jobs:
           assert.equal(C.activateMadaraSusanoo(full), true);
           assert.equal(C.playerAttack(full), true);
           assert.ok(full.madaraAttackAnim > 0);
-          console.log('Madara v3.9.8 checks passed');
+          const directed = C.createGame('madara');
+          C.activateMadaraSusanoo(directed); directed.input={x:1,y:0};
+          directed.enemies=[{id:1,x:directed.player.x+120,y:directed.player.y,radius:10,hp:500,maxHp:500,speed:0,kind:'test',color:'#fff'},{id:2,x:directed.player.x-120,y:directed.player.y,radius:10,hp:500,maxHp:500,speed:0,kind:'test',color:'#fff'}];
+          assert.equal(C.playerAttack(directed),true); assert.equal(directed.enemies.length,1,'full Susanoo attacks only toward facing direction');
+          const speed=C.createGame('madara'); C.activateMadaraSusanoo(speed); speed.input={x:1,y:0}; const sx=speed.player.x; C.update(speed,0.1); assert.ok(speed.player.x-sx<8,'full Susanoo speed is halved');
+          console.log('Madara v3.9.9 checks passed');
           NODE
 
-      - name: Validate Madara v3.9.8
+      - name: Validate Madara v3.9.9
         run: |
           node --check web/core.js
           node --check web/render.js
@@ -138,7 +143,7 @@ jobs:
           assert.ok(g.madaraNormalAttackAnim > 0);
           const mini=C.createGame('madara');assert.equal(C.castMadaraMini(mini),true);assert.ok(mini.madaraSkillLock>0);
           const ult=C.createGame('madara');assert.equal(C.playerSkill(ult),true);assert.ok(ult.madaraSkillLock>0);
-          console.log('Madara v3.9.8 checks passed');
+          console.log('Madara v3.9.9 checks passed');
           NODE
 
       - name: Prepare web assets
@@ -179,7 +184,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v3.9.8-apk
+          name: 忍界生存战版本整合-v3.9.9-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -197,7 +202,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v3.9.8.apk"
+          path = "releases/naruto-v3.9.9.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -210,7 +215,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v3.9.8 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v3.9.9 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")

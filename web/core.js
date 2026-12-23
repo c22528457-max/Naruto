@@ -732,10 +732,10 @@
       var full=g.madaraSusanooT>0;
       g.attackCd=full?1.5:(g.attackCdMax||CONFIG.ATTACK_CD);
       if(full)g.madaraAttackAnim=0.72;else g.madaraNormalAttackAnim=0.62;
-      var hasMove=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05,mdx=hasMove?g.input.x:0,mdy=hasMove?g.input.y:0;
-      if(!hasMove){var nearest=null,nd=1e12;for(var aimI=0;aimI<g.enemies.length;aimI++){var aimE=g.enemies[aimI];if(!isEnemyTargetable(aimE))continue;var aimD=dist(aimE,g.player);if(aimD<nd){nd=aimD;nearest=aimE;}}if(nearest){mdx=nearest.x-g.player.x;mdy=nearest.y-g.player.y;}else{mdx=g.madaraFacingX||1;mdy=g.madaraFacingY||0;}}
-      var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;var mr=full?285:190,hits=[];
-      for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius)continue;hits.push({i:mi,d:dd});}
+      var hasMove=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05,mdx=hasMove?g.input.x:(g.madaraFacingX||g.facingX||1),mdy=hasMove?g.input.y:(g.madaraFacingY||g.facingY||0);
+      var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;g.madaraFacingX=mdx;g.madaraFacingY=mdy;
+      var mr=full?285:190,hits=[],facingCos=full?0.342:0.15;
+      for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius||dd<0.001)continue;var dot=(vx*mdx+vy*mdy)/dd;if(dot<facingCos)continue;hits.push({i:mi,d:dd});}
       hits.sort(function(a,b){return a.d-b.d;});
       if(full){g.effects.push({type:'madara_blade_fan',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.72,ttl:0.72});for(var mf=hits.length-1;mf>=0;mf--)damageEnemy(g,hits[mf].i,999999,true);}
       else{g.effects.push({type:'madara_arm_sweep',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.62,ttl:0.62});for(var mn=hits.length-1;mn>=0;mn--)damageEnemy(g,hits[mn].i,(g.attackDmg||30)*1.6);}
@@ -1796,6 +1796,7 @@
       if (g.hero === 'madara') { g.madaraFacingX = move.x; g.madaraFacingY = move.y; }
       var k = len > 1 ? 1 / len : 1;
       var spd = CONFIG.PLAYER_SPEED * (g.moveMult || 1);
+      if (g.hero === 'madara' && g.madaraSusanooT > 0) spd *= 0.5;
       p.x += move.x * k * spd * dt;
       p.y += move.y * k * spd * dt;
     }
@@ -1812,10 +1813,14 @@
     if (g.hero === 'madara' && g.madaraSkillLock > 0) return;
     if (g.attackCd > 0) return;
     var range = g.hero==='madara'?(g.madaraSusanooT>0?285:270):g.attackRange;
-    var has = false;
+    var has = false, fx=g.hero==='madara'?(g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.x:(g.madaraFacingX||1)):0, fy=g.hero==='madara'?(g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.y:(g.madaraFacingY||0)):0;
+    var fl=Math.sqrt(fx*fx+fy*fy)||1;fx/=fl;fy/=fl;
     for (var i = 0; i < g.enemies.length; i++) {
-      if (!isEnemyTargetable(g.enemies[i])) continue;
-      if (dist(g.enemies[i], g.player) - g.enemies[i].radius <= range) { has = true; break; }
+      var target=g.enemies[i]; if (!isEnemyTargetable(target)) continue;
+      var tx=target.x-g.player.x,ty=target.y-g.player.y,td=Math.sqrt(tx*tx+ty*ty);
+      if (td-target.radius > range) continue;
+      if(g.hero==='madara'&&td>0.001&&(tx*fx+ty*fy)/td<(g.madaraSusanooT>0?0.342:0.15))continue;
+      has=true;break;
     }
     if (!has) return;
     playerAttack(g);
