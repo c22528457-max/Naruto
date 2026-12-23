@@ -47,8 +47,16 @@ jobs:
 
       - name: Locate APK
         run: |
-          find . -name '*.apk' -type f 2>/dev/null | head -20
-          find / -xdev -name '*.apk' 2>/dev/null | head -20
+          {
+            echo "## APK locate"
+            find . -name '*.apk' -type f 2>/dev/null | head -20
+            echo "--- all"
+            find / -xdev -name '*.apk' 2>/dev/null | head -20
+            echo "--- build dir"
+            ls -la android/app/build 2>/dev/null || true
+            ls -la android/app/build/outputs 2>/dev/null || true
+            ls -la android/build 2>/dev/null || true
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
