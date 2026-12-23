@@ -159,6 +159,32 @@
     return false;
   }
 
+  // 局内角色立绘：直接复用局外选人卡片的同一张立绘，并按移动方向转身。
+  var portraitFacing = {};
+  function drawHeroPortrait(ctx, heroId, x, y, moving, dx, dy) {
+    var im = portraitImg[heroId];
+    if (!im || !portraitReady[heroId]) return false;
+    var angle = portraitFacing[heroId] || 0;
+    if (moving && (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001)) {
+      // 立绘默认头朝上：上=0、右=90°、下=180°、左=-90°。
+      angle = Math.atan2(dx, -dy);
+      portraitFacing[heroId] = angle;
+    }
+    var phase = animTime * 14;
+    var stride = moving ? Math.sin(phase) : Math.sin(animTime * 3.2) * 0.12;
+    var hop = moving ? Math.abs(Math.sin(phase)) * 2.8 : 0;
+    var lean = moving ? Math.sin(phase) * 0.045 : 0;
+    var squash = moving ? Math.abs(Math.sin(phase)) * 0.035 : 0;
+    var w = 68 * (1 + squash);
+    var h = 56 * (1 - squash);
+    ctx.save();
+    ctx.translate(x, y - hop);
+    ctx.rotate(angle + lean);
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    return true;
+  }
+
   // 镜头可见区域左上角（世界坐标）
   // 屏幕震动偏移（世界坐标单位）：奥义演出期走“三下震屏”节奏；
   // 其它时候沿用原来的单次衰减震屏。
@@ -707,12 +733,16 @@
     var blink = g.hitFlash > 0 && Math.floor(g.hitFlash * 30) % 2 === 0;
     if (!blink) {
       var moving = g.input && (Math.abs(g.input.x) > 0.05 || Math.abs(g.input.y) > 0.05);
-      var sp = SPRITES[heroKey(g)];
+      var heroId = heroKey(g);
+      var sp = SPRITES[heroId];
       var path = sp.idle;
       var hop = 0;
       if (moving) { path = sp.run[Math.floor(animTime * 10) % 4]; hop = Math.abs(Math.sin(animTime * 15)) * 2; }
-      if (!drawSprite(ctx, path, p.x, p.y - hop, 26)) {
-        drawNinja(ctx, p.x, p.y, 24, h.color, '', { hair: h.color });
+      // 优先显示与局外角色选择卡完全相同的立绘；立绘未加载时保留原精灵动画兜底。
+      if (!drawHeroPortrait(ctx, heroId, p.x, p.y, !!moving, g.input ? g.input.x : 0, g.input ? g.input.y : 0)) {
+        if (!drawSprite(ctx, path, p.x, p.y - hop, 26)) {
+          drawNinja(ctx, p.x, p.y, 24, h.color, '', { hair: h.color });
+        }
       }
     }
 
