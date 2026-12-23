@@ -282,7 +282,7 @@
       shadowClones: [],                             // 鸣人影分身
       cloneId: 1,
       playerAtkStyle: '',
-      madaraSusanooT: 0, madaraAttackAnim: 0, madaraNormalAttackAnim: 0, madaraMiniCd: 0, madaraMiniLock: 0, madaraMiniImpact: 0, madaraRebornUsed: false, madaraFacingX: 1, madaraFacingY: 0, madaraMeteor: null
+      madaraSusanooT: 0, madaraAttackAnim: 0, madaraNormalAttackAnim: 0, madaraSkillLock: 0, madaraMiniCd: 0, madaraMiniLock: 0, madaraMiniImpact: 0, madaraRebornUsed: false, madaraFacingX: 1, madaraFacingY: 0, madaraMeteor: null
     };
     refreshDerived(g);
     return g;
@@ -462,7 +462,7 @@
     return Math.min(CONFIG.SHADOW_CLONE_MAX_INHERIT,
       CONFIG.SHADOW_CLONE_BASE_INHERIT + CONFIG.SHADOW_CLONE_INHERIT_PER_LV * (g.shadowLevel || 0));
   }
-  function effAttackCd(g) { return CONFIG.ATTACK_CD * (g.atkCdMult || 1); }
+  function effAttackCd(g) { return CONFIG.ATTACK_CD * (g.hero === 'madara' ? (4/3) : 1) * (g.atkCdMult || 1); }
   function effAttackRange(g) { return CONFIG.ATTACK_RANGE * (g.rangeMult || 1); }
   function effSkillRadius(g) { return HEROES[g.hero].skillRadius * (g.skillRadMult || 1); }
   function effSkillCd(g) { return HEROES[g.hero].skillCd * (g.skillCdMult || 1); }
@@ -485,6 +485,7 @@
     for (var i = 0; i < UPGRADES.length; i++) {
       var u = UPGRADES[i];
       if (u.hero && u.hero !== g.hero) continue;
+      if (g.hero === 'madara' && (u.id === 'skrad' || u.id === 'multi')) continue;
       if ((g.upgrades[u.id] || 0) < u.max) pool.push(u);
     }
     if (SHADOW_UPGRADE && g.hero === SHADOW_UPGRADE.hero &&
@@ -726,15 +727,15 @@
   /* ---------------- 玩家动作 ---------------- */
 
   function playerAttack(g) {
-    if (g.attackCd > 0 || g.mode !== 'play' || g.choosing) return false;
+    if (g.attackCd > 0 || g.mode !== 'play' || g.choosing || (g.hero === 'madara' && g.madaraSkillLock > 0)) return false;
     if (g.hero === 'madara') {
       var full=g.madaraSusanooT>0;
       g.attackCd=full?1.5:(g.attackCdMax||CONFIG.ATTACK_CD);
       if(full)g.madaraAttackAnim=0.72;else g.madaraNormalAttackAnim=0.62;
       var hasMove=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05,mdx=hasMove?g.input.x:0,mdy=hasMove?g.input.y:0;
       if(!hasMove){var nearest=null,nd=1e12;for(var aimI=0;aimI<g.enemies.length;aimI++){var aimE=g.enemies[aimI];if(!isEnemyTargetable(aimE))continue;var aimD=dist(aimE,g.player);if(aimD<nd){nd=aimD;nearest=aimE;}}if(nearest){mdx=nearest.x-g.player.x;mdy=nearest.y-g.player.y;}else{mdx=g.madaraFacingX||1;mdy=g.madaraFacingY||0;}}
-      var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;var ma=Math.atan2(mdy,mdx),mr=full?285:270,hits=[];
-      for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius)continue;if(!full&&((vx*mdx+vy*mdy)/(dd||1))<-0.35)continue;hits.push({i:mi,d:dd});}
+      var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;var mr=full?285:190,hits=[];
+      for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius)continue;hits.push({i:mi,d:dd});}
       hits.sort(function(a,b){return a.d-b.d;});
       if(full){g.effects.push({type:'madara_blade_fan',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.72,ttl:0.72});for(var mf=hits.length-1;mf>=0;mf--)damageEnemy(g,hits[mf].i,999999,true);}
       else{g.effects.push({type:'madara_arm_sweep',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.62,ttl:0.62});for(var mn=hits.length-1;mn>=0;mn--)damageEnemy(g,hits[mn].i,(g.attackDmg||30)*1.6);}
@@ -1067,7 +1068,7 @@
     var dmg = g.skillDamage || h.skillDamage;
     g.skillCd = g.skillCdMax || h.skillCd;
     g.skillFlash = 0.35;
-    if(g.hero==='madara'){g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraMeteor={x:g.player.x,y:g.player.y,t:3.2,ttl:3.2,hit:false};g.effects.push({type:'madara_double_susanoo_ult',x:g.player.x,y:g.player.y,t:3.2,ttl:3.2});g.effects.push({type:'madara_meteor',x:g.player.x,y:g.player.y,t:3.2,ttl:3.2});triggerScreenShake(g,1.35,1.45);setBanner(g,'天碍震星！双面须佐召唤陨石！',2.4,'skill');return true;}
+    if(g.hero==='madara'){g.madaraSkillLock=Math.max(g.madaraSkillLock||0,3.2);g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraMeteor={x:g.player.x,y:g.player.y,t:3.2,ttl:3.2,hit:false};g.effects.push({type:'madara_double_susanoo_ult',x:g.player.x,y:g.player.y,t:3.2,ttl:3.2});g.effects.push({type:'madara_meteor',x:g.player.x,y:g.player.y,t:3.2,ttl:3.2});triggerScreenShake(g,1.35,1.45);setBanner(g,'天碍震星！双面须佐召唤陨石！',2.4,'skill');return true;}
 
     if (g.hero === 'naruto') {
       // 鸣人奥义：大螺旋丸 —— 沿拖动方向飞到落点，落地后原地旋转、变大 50%，再爆炸
@@ -1162,7 +1163,7 @@
 
   function castMadaraMini(g){
     if(!g||g.hero!=='madara'||g.mode!=='play'||g.choosing||g.madaraMiniCd>0)return false;
-    g.madaraMiniCd=CONFIG.MADARA_MINI_CD;
+    g.madaraMiniCd=CONFIG.MADARA_MINI_CD;g.madaraSkillLock=Math.max(g.madaraSkillLock||0,0.72);
     if(g.madaraSusanooT>0){
       var dx=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.x:(g.madaraFacingX||1);
       var dy=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.y:(g.madaraFacingY||0);
@@ -1180,7 +1181,7 @@
       return true;
     }
     var radius=245*(g.skillRadMult||1);
-    g.madaraMiniLock=1.0;g.madaraMiniImpact=0.82;
+    g.madaraSkillLock=Math.max(g.madaraSkillLock||0,1.0);g.madaraMiniLock=1.0;g.madaraMiniImpact=0.82;
     g.effects.push({type:'madara_half_slam',x:g.player.x,y:g.player.y,t:1.0,ttl:1.0,r:radius});
     setBanner(g,'半身须佐·重拳砸地！',1.2,'skill');return true;
   }
@@ -1730,6 +1731,7 @@
     g.fireballCd = Math.max(0, (g.fireballCd || 0) - dt);
     g.shadowCloneCd = Math.max(0, (g.shadowCloneCd || 0) - dt);
     g.madaraMiniCd = Math.max(0, (g.madaraMiniCd || 0) - dt);
+    g.madaraSkillLock = Math.max(0, (g.madaraSkillLock || 0) - dt);
     if (g.madaraSusanooT > 0) g.madaraSusanooT = Math.max(0, g.madaraSusanooT - dt);
     g.madaraAttackAnim = Math.max(0, (g.madaraAttackAnim || 0) - dt);
     g.madaraNormalAttackAnim = Math.max(0, (g.madaraNormalAttackAnim || 0) - dt);
@@ -1807,6 +1809,7 @@
   // 自动攻击：冷却好了就打范围内最近的敌人
   function updateAutoAttack(g, dt) {
     if (g.hero === 'sakura') return;   // 春野樱改由蓄力/苦无/拳逻辑处理
+    if (g.hero === 'madara' && g.madaraSkillLock > 0) return;
     if (g.attackCd > 0) return;
     var range = g.hero==='madara'?(g.madaraSusanooT>0?285:270):g.attackRange;
     var has = false;
