@@ -1134,17 +1134,41 @@
 
   // 天碍震星：超大蓝白陨石从视野上方穿过火焰尾迹坠落。
   function drawMadaraMeteorEffect(ctx,ef,prog){
-    var mx=ef.x+Math.sin(prog*4)*26,my=ef.y-960*(ef.t/ef.ttl),rot=prog*2.8;
+    var mx=ef.x+Math.sin(prog*2.4)*12;
+    var my=ef.startY+(ef.targetY-ef.startY)*prog;
+    var scale=6.25,rot=Math.sin(prog*1.7)*0.035;
+    // 大气层冲击波：多层压缩气环、超长等离子尾焰和蓝白色破空流线。
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
-    var trail=ctx.createLinearGradient(mx,my-440,mx,my+45);trail.addColorStop(0,'rgba(35,100,255,0)');trail.addColorStop(.45,'rgba(65,160,255,.34)');trail.addColorStop(1,'rgba(220,248,255,.98)');
-    ctx.strokeStyle=trail;ctx.lineWidth=155;ctx.beginPath();ctx.moveTo(mx,my-410);ctx.quadraticCurveTo(mx-90,my-190,mx,my+45);ctx.stroke();
-    for(var fire=0;fire<7;fire++){var fx=mx+Math.sin(animTime*12+fire*2.2)*32,fy=my-250+fire*38;ctx.strokeStyle='rgba(95,185,255,'+(0.78-fire*.07)+')';ctx.lineWidth=12-fire*.8;ctx.beginPath();ctx.moveTo(fx,fy-42);ctx.lineTo(fx+Math.sin(fire+animTime*8)*18,fy+24);ctx.stroke();}
+    var trail=ctx.createLinearGradient(mx,my-2050,mx,my+650);
+    trail.addColorStop(0,'rgba(25,65,180,0)');trail.addColorStop(.24,'rgba(55,130,255,.12)');
+    trail.addColorStop(.58,'rgba(85,175,255,.42)');trail.addColorStop(1,'rgba(235,250,255,.96)');
+    ctx.strokeStyle=trail;ctx.lineWidth=560;ctx.beginPath();ctx.moveTo(mx,my-1950);ctx.bezierCurveTo(mx-210,my-1050,mx+170,my-300,mx,my+620);ctx.stroke();
+    for(var streak=0;streak<18;streak++){
+      var sx=mx+Math.sin(streak*2.37+animTime*1.8)*340;
+      var sy=my-1650+streak*118;
+      ctx.strokeStyle='rgba(125,205,255,'+(0.16+0.035*(streak%5))+')';ctx.lineWidth=7+(streak%4)*3;
+      ctx.beginPath();ctx.moveTo(sx-26,sy-240);ctx.quadraticCurveTo(sx+Math.sin(animTime*3+streak)*55,sy-70,sx,sy+150);ctx.stroke();
+    }
+    for(var ring=0;ring<3;ring++){
+      var rr=360+ring*210+Math.sin(animTime*2+ring)*18;
+      ctx.strokeStyle='rgba(175,225,255,'+(0.48-ring*.11)+')';ctx.lineWidth=16-ring*3;
+      ctx.beginPath();ctx.ellipse(mx,my-1450+ring*150,rr,rr*.24,0,0,Math.PI*2);ctx.stroke();
+    }
     ctx.restore();
-    ctx.save();ctx.translate(mx,my);ctx.scale(1.55,1.55);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';
-    var rock=ctx.createRadialGradient(-48,-60,8,0,0,174);rock.addColorStop(0,'#d8e5ee');rock.addColorStop(.22,'#8498ad');rock.addColorStop(.68,'#3a526d');rock.addColorStop(1,'#101d36');
-    ctx.fillStyle=rock;ctx.strokeStyle='#c9edff';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-120,-35);ctx.lineTo(-94,-137);ctx.lineTo(-15,-174);ctx.lineTo(86,-139);ctx.lineTo(155,-56);ctx.lineTo(126,66);ctx.lineTo(49,143);ctx.lineTo(-70,129);ctx.lineTo(-151,54);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='rgba(9,23,48,.55)';for(var crater=0;crater<4;crater++){ctx.beginPath();ctx.ellipse(-55+crater*39,-44+(crater%2)*62,22,15,.4*crater,0,Math.PI*2);ctx.fill();}
-    ctx.globalCompositeOperation='lighter';ctx.shadowColor='#75caff';ctx.shadowBlur=34;ctx.strokeStyle='rgba(190,235,255,.95)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-56,-96);ctx.lineTo(-12,-25);ctx.lineTo(-27,34);ctx.lineTo(48,99);ctx.stroke();ctx.shadowBlur=0;ctx.restore();
+    // 巨石直径约 2,000 世界单位，远大于可视屏幕；只会从画面上沿露出下方约三分之一。
+    ctx.save();ctx.translate(mx,my);ctx.scale(scale,scale);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';
+    var rock=ctx.createRadialGradient(-55,-85,12,0,0,190);
+    rock.addColorStop(0,'#e6edf3');rock.addColorStop(.16,'#a8b8c8');rock.addColorStop(.48,'#60758e');rock.addColorStop(.78,'#293c58');rock.addColorStop(1,'#0b1428');
+    ctx.fillStyle=rock;ctx.strokeStyle='#d8f1ff';ctx.lineWidth=7;
+    ctx.beginPath();ctx.moveTo(-115,-35);ctx.lineTo(-98,-135);ctx.lineTo(-36,-177);ctx.lineTo(50,-184);ctx.lineTo(128,-126);ctx.lineTo(174,-35);ctx.lineTo(144,79);ctx.lineTo(66,158);ctx.lineTo(-42,181);ctx.lineTo(-135,112);ctx.lineTo(-176,24);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(8,18,34,.62)';
+    for(var crater=0;crater<9;crater++){var ca=crater*2.399,cr=45+(crater%3)*36;ctx.beginPath();ctx.ellipse(Math.cos(ca)*cr,Math.sin(ca)*cr,17+(crater%4)*5,12+(crater%3)*4,ca,0,Math.PI*2);ctx.fill();}
+    // 岩层裂隙里透出灼热白蓝光，强化穿越大气时的高温质感。
+    ctx.globalCompositeOperation='lighter';ctx.shadowColor='#b9eaff';ctx.shadowBlur=38;
+    ctx.strokeStyle='rgba(205,240,255,.92)';ctx.lineWidth=5;ctx.beginPath();
+    ctx.moveTo(-78,-112);ctx.lineTo(-35,-55);ctx.lineTo(-52,8);ctx.lineTo(8,55);ctx.lineTo(28,128);
+    ctx.moveTo(42,-156);ctx.lineTo(22,-92);ctx.lineTo(91,-38);ctx.lineTo(72,38);ctx.stroke();ctx.shadowBlur=0;
+    ctx.restore();
   }
 
   // 双面须佐短暂现身，双重面甲和举臂托举陨石。
@@ -1341,6 +1365,7 @@
       } else if(ef.type==='madara_double_burst'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(80,185,255,'+(0.95*(1-prog))+')';ctx.lineWidth=12*(1-prog)+2;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*(0.25+0.75*prog),0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(210,245,255,'+(0.75*(1-prog))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*(0.15+0.7*prog),0,Math.PI*2);ctx.stroke();ctx.restore();
       } else if(ef.type==='madara_ground_crack'){var crp=Math.max(0,Math.min(1,ef.t/ef.ttl)),cnx=-ef.dy,cny=ef.dx;ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(35,45,58,'+(0.95*crp)+')';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(ef.x,ef.y);ctx.lineTo(ef.x+ef.dx*ef.len,ef.y+ef.dy*ef.len);ctx.stroke();ctx.strokeStyle='rgba(110,190,255,'+(0.85*crp)+')';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ef.x+cnx*ef.halfWidth,ef.y+cny*ef.halfWidth);ctx.lineTo(ef.x+ef.dx*ef.len+cnx*ef.halfWidth*0.35,ef.y+ef.dy*ef.len+cny*ef.halfWidth*0.35);ctx.moveTo(ef.x-cnx*ef.halfWidth,ef.y-cny*ef.halfWidth);ctx.lineTo(ef.x+ef.dx*ef.len-cnx*ef.halfWidth*0.35,ef.y+ef.dy*ef.len-cny*ef.halfWidth*0.35);ctx.stroke();ctx.restore();
       } else if(ef.type==='madara_susanoo_slash'){var snx=-ef.dy,sny=ef.dx;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(105,195,255,'+(0.95*(1-prog))+')';ctx.lineWidth=ef.halfWidth*1.2;ctx.beginPath();ctx.moveTo(ef.x,ef.y);ctx.lineTo(ef.x+ef.dx*ef.len,ef.y+ef.dy*ef.len);ctx.stroke();ctx.strokeStyle='rgba(235,250,255,'+(0.95*(1-prog))+')';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(ef.x,ef.y);ctx.lineTo(ef.x+ef.dx*ef.len,ef.y+ef.dy*ef.len);ctx.stroke();ctx.restore();
+      } else if(ef.type==='madara_ult_half_susanoo'){drawMadaraHalfSlamEffect(ctx,ef,0.47);
       } else if(ef.type==='madara_double_susanoo_ult'){drawMadaraDoubleSusanooEffect(ctx,ef,prog);
       } else if(ef.type==='madara_meteor'){drawMadaraMeteorEffect(ctx,ef,prog);
       } else if(ef.type==='madara_half_slam'){drawMadaraHalfSlamEffect(ctx,ef,prog);
@@ -1543,7 +1568,15 @@
     // 认真一拳出拳瞬间的全屏白闪（只闪游戏区域，不盖住 HUD）。
     if (g.screenFlash > 0) {
       var sf = Math.min(1, g.screenFlash / Math.max(0.001, g.screenFlashMax));
-      ctx.fillStyle = 'rgba(255,242,249,' + (sf * sf * 0.58).toFixed(3) + ')';
+      var flashOpacity = g.hero === 'madara' ? 0.96 : 0.58;
+      ctx.fillStyle = 'rgba(255,250,242,' + (sf * sf * flashOpacity).toFixed(3) + ')';
+      ctx.fillRect(0, CFG.HUD_H, W, H - CFG.HUD_H);
+    }
+    // 天碍震星撞击后的核爆式强光：先纯白过曝，再缓慢回落到暖白。
+    if (g.hero === 'madara' && g.madaraMeteorFlash > 0) {
+      var blast = Math.min(1, g.madaraMeteorFlash / 0.72);
+      var blastAlpha = Math.min(0.98, blast * blast * 1.08);
+      ctx.fillStyle = 'rgba(255,255,255,' + blastAlpha.toFixed(3) + ')';
       ctx.fillRect(0, CFG.HUD_H, W, H - CFG.HUD_H);
     }
 
