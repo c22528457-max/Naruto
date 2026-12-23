@@ -958,7 +958,7 @@
     var faceLen=Math.sqrt(faceX*faceX+faceY*faceY)||1;faceX/=faceLen;faceY/=faceLen;
     // 采用上、下、左、右四向模型朝向，停下后继续保持最后的朝向。
     if(Math.abs(faceX)>Math.abs(faceY)){faceY=0;faceX=faceX<0?-1:1;}else{faceX=0;faceY=faceY<0?-1:1;}
-    var madaraDir=madaraDirection(g);if(madaraDir!=='down'){drawMadaraOtherView(ctx,g,madaraDir);ctx.restore();return;}
+    var madaraDir=madaraDirection(g);var bodyAngle=madaraDir==='up'?Math.PI:(madaraDir==='left'?-Math.PI/2:(madaraDir==='right'?Math.PI/2:0));ctx.rotate(bodyAngle);
     ctx.globalCompositeOperation='source-over';
     // 背后的电弧与能量晕
     var aura=ctx.createRadialGradient(0,-52,18,0,-52,178);
@@ -1067,7 +1067,10 @@
     // 采用上、下、左、右四向模型朝向，停下后继续保持最后的朝向。
     if(Math.abs(faceX)>Math.abs(faceY)){faceY=0;faceX=faceX<0?-1:1;}else{faceX=0;faceY=faceY<0?-1:1;}
     var madaraDir=madaraDirection(g);
-    drawMadaraFourWayArms(ctx,g,madaraDir);
+    // 身体和双臂使用同一个整体朝向变换，避免转向时只剩前景手臂。
+    var armAngle=madaraDir==='up'?Math.PI:(madaraDir==='left'?-Math.PI/2:(madaraDir==='right'?Math.PI/2:0));
+    ctx.rotate(armAngle);
+    drawMadaraFourWayArms(ctx,g,'down');
     ctx.restore();return;
     for(var side=-1;side<=1;side+=2){
       ctx.save();ctx.scale(side,1);ctx.translate(78,-78);ctx.rotate(0.10+stride+side*attackPhase);ctx.lineCap='round';ctx.lineJoin='round';
