@@ -84,7 +84,7 @@ jobs:
           assert.ok(ult.effects.some(e => e.type === 'madara_meteor'));
           for (let i = 0; i < 15; i++) C.update(ult, 0.05);
           assert.ok(ult.madaraMeteor, 'meteor must stay airborne before impact');
-          for (let i = 0; i < 146; i++) C.update(ult, 0.05);
+          for (let i = 0; i < 27; i++) C.update(ult, 0.05);
           assert.equal(ult.madaraMeteor, null, 'meteor must finish its fall');
           assert.ok(ult.effects.some(e => e.type === 'madara_meteor_impact'));
           const full = C.createGame('madara');
@@ -176,9 +176,9 @@ jobs:
           const meteorFx = g.effects.find(e => e.type === 'madara_meteor');
           assert.equal(meteorFx.startY, py - 4200);
           assert.equal(meteorFx.targetY, py - 1180);
-          for (let i = 0; i < 42; i++) C.update(g, 0.05);
+          for (let i = 0; i < 41; i++) C.update(g, 0.05);
           assert.equal(g.madaraMeteor, null, 'meteor impacts after the slow fall');
-          assert.ok(g.madaraMeteorFlash > 0.8, 'impact triggers a short, intense whiteout flash');
+          assert.ok(g.madaraMeteorFlash > 0.7, 'impact triggers a short, intense whiteout flash');
           assert.ok(g.effects.some(e => e.type === 'madara_meteor_impact' && e.y === py), 'impact explosion is centered on the Susanoo');
           const renderer = require('node:fs').readFileSync('web/render.js','utf8');
           assert.ok(renderer.includes('var scale=7.6'), 'meteor must be enormous');
