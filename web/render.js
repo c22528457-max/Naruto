@@ -445,6 +445,7 @@
   // 其它时候沿用原来的单次衰减震屏。
   function shakeOffset(g) {
     var amp = 0;
+    if (g && g.settings && g.settings.screenShake === false) return { x: 0, y: 0, amp: 0 };
     if (g.ultBg) {
       var ua = C.ultShakeAmp ? C.ultShakeAmp(g) : 0;   // 0~1.25，三下节奏带间隙
       amp = ua * 1.0;
