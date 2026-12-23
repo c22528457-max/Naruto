@@ -90,6 +90,7 @@
     if (state.g && state.g.sakuraAim) {
       state.g.sakuraAim.active = false; state.g.sakuraAim.dx = 0; state.g.sakuraAim.dy = 0;
     }
+    skillCancel.visible = false; skillCancel.hover = false;
   }
 
   function clearUltAim() {
@@ -97,6 +98,7 @@
     if (state.g && state.g.skillAim) {
       state.g.skillAim.active = false; state.g.skillAim.dx = 0; state.g.skillAim.dy = 0;
     }
+    skillCancel.visible = false; skillCancel.hover = false;
   }
 
   function clearMiniAim() {
@@ -104,6 +106,7 @@
     if (state.g && state.g.fireballAim) {
       state.g.fireballAim.active = false; state.g.fireballAim.dx = 0; state.g.fireballAim.dy = 0;
     }
+    skillCancel.visible = false; skillCancel.hover = false;
   }
 
   function clearAllAims() {
