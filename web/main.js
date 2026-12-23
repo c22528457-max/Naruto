@@ -13,7 +13,8 @@
   var ctx = canvas.getContext('2d');
   var view = { scale: 1, ox: 0, oy: 0, dpr: 1, cssW: W, cssH: H };
 
-  var state = { screen: 'level', hero: 'naruto', level: 0, g: null };
+  var state = { screen: 'level', hero: 'naruto', level: 0, g: null, pausePage: 'menu' };
+  var gameSettings = { screenShake: true, sensitivity: 1.0 };
   var keys = {};
   var joy = { active: false, id: null, cx: 0, cy: 0, dx: 0, dy: 0 };
   // 春野樱「樱花跃」拖动瞄准状态（世界坐标）
@@ -56,6 +57,7 @@
     clearAllAims();
     state.hero = hero;
     state.g = C.createGame(hero);
+    state.g.settings = gameSettings;
     state.g.input = { x: 0, y: 0 };
     state.screen = 'play';
     joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
@@ -141,6 +143,25 @@
 
   function onPointerDown(e) {
     var p = worldFromEvent(e);
+    if (state.screen === 'play' && p.x >= 625 && p.x <= 695 && p.y >= 88 && p.y <= 132) {
+      state.screen = 'paused'; state.pausePage = 'menu'; releaseInputs(); return;
+    }
+    if (state.screen === 'paused') {
+      if (state.pausePage === 'menu') {
+        if (p.x >= 180 && p.x <= 540 && p.y >= 420 && p.y <= 490) { state.screen = 'play'; return; }
+        if (p.x >= 180 && p.x <= 540 && p.y >= 510 && p.y <= 580) { state.pausePage = 'settings'; return; }
+        if (p.x >= 180 && p.x <= 540 && p.y >= 600 && p.y <= 670) { state.pausePage = 'confirm'; return; }
+      } else if (state.pausePage === 'settings') {
+        if (p.x >= 190 && p.x <= 530 && p.y >= 430 && p.y <= 500) { gameSettings.screenShake = !gameSettings.screenShake; if(state.g) state.g.settings=gameSettings; return; }
+        if (p.x >= 190 && p.x <= 280 && p.y >= 520 && p.y <= 590) { gameSettings.sensitivity = Math.max(0.6, +(gameSettings.sensitivity - 0.1).toFixed(1)); return; }
+        if (p.x >= 440 && p.x <= 530 && p.y >= 520 && p.y <= 590) { gameSettings.sensitivity = Math.min(1.5, +(gameSettings.sensitivity + 0.1).toFixed(1)); return; }
+        if (p.x >= 180 && p.x <= 540 && p.y >= 640 && p.y <= 710) { state.pausePage = 'menu'; return; }
+      } else if (state.pausePage === 'confirm') {
+        if (p.x >= 180 && p.x <= 350 && p.y >= 570 && p.y <= 650) { startGame(state.hero); return; }
+        if (p.x >= 370 && p.x <= 540 && p.y >= 570 && p.y <= 650) { state.pausePage = 'menu'; return; }
+      }
+      return;
+    }
     if (state.screen === 'level') {
       var li = R.hitLevel(p);
       if (li === 0) { state.level = 0; state.screen = 'select'; }
@@ -328,7 +349,7 @@
   window.addEventListener('keyup', function (e) { keys[e.code] = false; });
 
   function readInput() {
-    var x = joy.active ? joy.dx : 0, y = joy.active ? joy.dy : 0;
+    var x = joy.active ? joy.dx * gameSettings.sensitivity : 0, y = joy.active ? joy.dy * gameSettings.sensitivity : 0;
     if (keys['KeyA'] || keys['ArrowLeft']) x -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) x += 1;
     if (keys['KeyW'] || keys['ArrowUp']) y -= 1;
@@ -368,12 +389,42 @@
       C.update(g, dt);
       if (g.mode === 'over') { if (sakuraAim.active || ultAim.active) clearAllAims(); state.screen = 'over'; }
       else if (g.mode === 'win') { if (sakuraAim.active || ultAim.active) clearAllAims(); state.screen = 'win'; }
-    } else if (state.g) {
-      C.update(state.g, dt);  // 让横幅淡出等
+    } else if (state.g && (state.screen === 'over' || state.screen === 'win')) {
+      C.update(state.g, dt);  // 暂停时不推进游戏时间
     }
 
     draw();
     requestAnimationFrame(frame);
+  }
+
+
+  function drawRoundRect(x,y,w,h,fill,stroke) {
+    ctx.beginPath(); ctx.moveTo(x+12,y); ctx.arcTo(x+w,y,x+w,y+h,12); ctx.arcTo(x+w,y+h,x,y+h,12); ctx.arcTo(x,y+h,x,y,12); ctx.arcTo(x,y,x+w,y,12); ctx.closePath();
+    ctx.fillStyle=fill; ctx.fill(); if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
+  }
+  function drawPauseButton(ctx) {
+    drawRoundRect(628,88,64,42,'rgba(8,16,23,.88)','#7c9aa8');
+    ctx.fillStyle='#f2d28c'; ctx.fillRect(650,99,6,20); ctx.fillRect(664,99,6,20);
+  }
+  function drawPauseMenu(ctx) {
+    ctx.fillStyle='rgba(3,8,13,.78)'; ctx.fillRect(0,0,W,H);
+    drawRoundRect(130,330,460,470,'rgba(15,28,38,.98)','#6f9caf');
+    ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    ctx.font='bold 38px sans-serif'; ctx.fillStyle='#f2d28c';
+    ctx.fillText(state.pausePage==='settings'?'游戏设置':state.pausePage==='confirm'?'重新开始本关？':'游戏已暂停',360,390);
+    function btn(y,label){drawRoundRect(180,y,360,70,'#263f4c','#8db5c6');ctx.font='bold 25px sans-serif';ctx.fillStyle='#fff';ctx.fillText(label,360,y+45);}
+    if(state.pausePage==='menu'){btn(420,'继续游戏');btn(510,'游戏设置');btn(600,'重新开始本关');}
+    else if(state.pausePage==='settings'){
+      btn(430,'屏幕震动：'+(gameSettings.screenShake?'开启':'关闭'));
+      drawRoundRect(190,520,90,70,'#263f4c','#8db5c6');drawRoundRect(440,520,90,70,'#263f4c','#8db5c6');
+      ctx.font='bold 32px sans-serif';ctx.fillStyle='#fff';ctx.fillText('−',235,567);ctx.fillText('+',485,567);
+      ctx.font='bold 20px sans-serif';ctx.fillText('摇杆灵敏度  '+gameSettings.sensitivity.toFixed(1),360,612);
+      btn(640,'返回');
+    } else {
+      ctx.font='22px sans-serif';ctx.fillStyle='#d8e5e9';ctx.fillText('当前关卡进度和升级将会清空。',360,475);
+      drawRoundRect(180,570,170,80,'#873f43','#e6a1a1');drawRoundRect(370,570,170,80,'#263f4c','#8db5c6');
+      ctx.font='bold 24px sans-serif';ctx.fillStyle='#fff';ctx.fillText('确认重开',265,620);ctx.fillText('取消',455,620);
+    }
   }
 
   function draw() {
@@ -393,6 +444,8 @@
       var g = state.g;
       R.drawPlay(ctx, g);   // drawPlay 内部已用当前镜头绘制滚动地图背景
       R.drawHud(ctx, g);
+      if (state.screen === 'play') drawPauseButton(ctx);
+      if (state.screen === 'paused') drawPauseMenu(ctx);
       if (state.screen === 'over') R.drawOver(ctx, g, false);
       else if (state.screen === 'win') R.drawOver(ctx, g, true);
       else if (g.choosing) R.drawLevelUp(ctx, g);
