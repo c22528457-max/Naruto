@@ -1079,8 +1079,9 @@
         x: g.player.x, y: g.player.y,
         tx: tx, ty: ty,
         phase: 'fly', t: 0, spin: 0,
-        baseRadius: radius * 0.30,     // 技能球视觉缩小约三分之一，爆炸伤害半径独立保持
+        baseRadius: radius * 0.30,     // 视觉球体缩小约三分之一
         radius: radius * 0.30,
+        blastRadius: radius * 0.45, // 保留原始爆炸伤害半径
         damage: dmg,
         hitList: {}
       });
@@ -1504,7 +1505,7 @@
         }
         if (p.phase === 'spin' && p.t >= 0.6) {
           // 变大 50% 后爆炸
-          bigRasenganExplode(g, p.x, p.y, p.radius * 1.6, p.damage);
+          bigRasenganExplode(g, p.x, p.y, (p.blastRadius || p.radius) * (1 + 0.5 * Math.min(1, p.t / 0.6)) * 1.6, p.damage);
           g.projectiles.splice(i, 1);
         }
       } else if (p.kind === 'sakura_kunai') {
