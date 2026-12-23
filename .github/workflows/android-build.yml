@@ -45,12 +45,14 @@ jobs:
         working-directory: android
         shell: bash
         run: |
-          set -o pipefail
+          set +e
           gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
-          {
-            echo "## Gradle tail"
-            tail -40 /tmp/gradle.log
-          } >> "$GITHUB_STEP_SUMMARY"
+          RC=${PIPESTATUS[0]}
+          echo "GRADLE_RC=$RC"
+          tail -30 /tmp/gradle.log | while IFS= read -r line; do
+            echo "::error::${line}"
+          done
+          exit $RC
 
       - name: Locate APK
         run: |
