@@ -1,5 +1,5 @@
 /* 忍界生存战 v3.7 PWA Service Worker：导航网络优先、资源缓存优先、离线可玩 */
-const VERSION = 'naruto-web-v3.7.2-1';
+const VERSION = 'naruto-web-v3.7.3-1';
 const PRECACHE = [
   './',
   './assets/leaf_map.png',

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "忍界生存战 v3.7.2 · 全平台网页版",
+  "name": "忍界生存战 v3.7.3 · 全平台网页版",
   "short_name": "忍界生存战",
-  "description": "佐助拖动选点麒麟头落雷、小樱短蓄力认真一拳冲击波；支持 Windows、macOS、Linux、Android、iPhone/iPad 的浏览器游戏，可安装到主屏幕离线游玩。",
+  "description": "佐助拖动选点麒麟头落雷/火遁豪火球、小樱短蓄力认真一拳冲击波/樱花跃无敌、鸣人影分身；支持 Windows、macOS、Linux、Android、iPhone/iPad 的浏览器游戏，可安装到主屏幕离线游玩。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./index.html",

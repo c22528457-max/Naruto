@@ -56,8 +56,8 @@ jobs:
           mkdir -p /tmp/pub && cd /tmp/pub
           git init -q
           git checkout -q --orphan apk-downloads
-          cp "$APK" "忍界生存战-v3.7.2-debug.apk"
+          cp "$APK" "忍界生存战-v3.7.3-debug.apk"
           git add .
-          git -c user.name="actions-bot" -c user.email="actions@github.com" commit -qm "Update APK v3.7.2"
+          git -c user.name="actions-bot" -c user.email="actions@github.com" commit -qm "Update APK v3.7.3"
           git ls-remote https://github.com/c22528457-max/Naruto.git HEAD && echo LSREMOTE_OK
           git push -f https://github.com/c22528457-max/Naruto.git HEAD:apk-downloads && echo PUSH_OK

@@ -51,7 +51,7 @@ def main():
     root = str(Path(__file__).resolve().parent)
     handler = partial(Handler, directory=root)
     server = ThreadingHTTPServer(("0.0.0.0", port), handler)
-    print("忍界生存战 v3.7.2 全平台网页版已启动！")
+    print("忍界生存战 v3.7.3 全平台网页版已启动！")
     print(f"本机地址：   http://127.0.0.1:{port}/")
     ip = lan_ip()
     if ip:

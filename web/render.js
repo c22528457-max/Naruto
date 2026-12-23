@@ -9,6 +9,8 @@
   var JOY_CENTER = { x: 170, y: 1070 };
   var ATTACK_BTN = { x: 590, y: 1060, r: 82 };
   var SKILL_BTN = { x: 590, y: 850, r: 82 };
+  // v3.7.3：小技能按钮（佐助 火遁·豪火球 / 鸣人 影分身之术）；小樱的樱花跃沿用 SKILL_BTN。
+  var MINI_BTN = { x: 430, y: 820, r: 62 };
   var CARD_NARUTO = { x: 55, y: 520, w: 280, h: 180 };
   var CARD_HASHI = { x: 385, y: 520, w: 280, h: 180 };
 
@@ -158,17 +160,150 @@
   }
 
   // 镜头可见区域左上角（世界坐标）
-  function camPos(g) {
-    var vw = W / CFG.MAP_SCALE;
-    var vh = CFG.VIEW_H / CFG.MAP_SCALE;
-    var sx = 0, sy = 0;
+  // 屏幕震动偏移（世界坐标单位）：奥义演出期走“三下震屏”节奏；
+  // 其它时候沿用原来的单次衰减震屏。
+  function shakeOffset(g) {
+    var amp = 0;
+    if (g.ultBg) {
+      var ua = C.ultShakeAmp ? C.ultShakeAmp(g) : 0;   // 0~1.25，三下节奏带间隙
+      amp = ua * 1.0;
+      var hz = CFG.ULT_FX_SHAKE_HZ || 9;
+      return { x: Math.sin(animTime * hz * 9.1) * 26 * amp, y: Math.cos(animTime * hz * 7.3) * 20 * amp, amp: amp };
+    }
     if (g.screenShake > 0) {
       var k = Math.min(1, g.screenShake / Math.max(0.001, g.screenShakeMax));
       var ss = g.screenShakeStrength === undefined ? 1 : g.screenShakeStrength;
-      sx = Math.sin(animTime * 91) * 15 * k * k * ss;
-      sy = Math.cos(animTime * 73) * 11 * k * k * ss;
+      amp = k * k * ss;
+      return { x: Math.sin(animTime * 91) * 15 * amp, y: Math.cos(animTime * 73) * 11 * amp, amp: amp };
     }
-    return { x: g.player.x - vw / 2 + sx, y: g.player.y - vh / 2 + sy };
+    return { x: 0, y: 0, amp: 0 };
+  }
+
+  function camPos(g) {
+    var vw = W / CFG.MAP_SCALE;
+    var vh = CFG.VIEW_H / CFG.MAP_SCALE;
+    var so = shakeOffset(g);
+    return { x: g.player.x - vw / 2 + so.x / CFG.MAP_SCALE, y: g.player.y - vh / 2 + so.y / CFG.MAP_SCALE };
+  }
+
+  /* ---------------- v3.7.3：奥义全屏背景（佐助·千鸟麒麟 / 小樱·怪力认真一拳） ---------------- */
+
+  // 全屏背景：铺满游戏区域，再把角色、怪物一起按震屏节奏抖动。
+  // 角色和怪物画在背景之上，所以“全屏背景包括角色和怪都震动两三下”三层叠在一起。
+  function drawUltBackdrop(ctx, g) {
+    var u = g.ultBg;
+    if (!u) return;
+    var a = C.ultBgAlpha ? C.ultBgAlpha(g) : 1;
+    if (a <= 0) return;
+    var top = CFG.HUD_H, hh = H - CFG.HUD_H;
+    // 背景也随震屏节奏抖动（比角色/怪物稍轻，避免出画）。用屏幕像素偏移。
+    var so = shakeOffset(g);
+    var sx = so.x, sy = so.y;
+    ctx.save();
+    // 先把原场景压暗，让专属背景更突出
+    ctx.fillStyle = 'rgba(5,9,16,' + (0.62 * a).toFixed(3) + ')';
+    ctx.fillRect(0, top, W, hh);
+    ctx.beginPath(); ctx.rect(0, top, W, hh); ctx.clip();
+    ctx.save();
+    ctx.translate(sx * 0.75, sy * 0.75);
+    if (u.kind === 'sasuke') drawKirinBackdrop(ctx, g, a, top - 30, hh + 60);
+    else if (u.kind === 'sakura') drawSakuraBackdrop(ctx, g, a, top - 30, hh + 60);
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // 佐助·千鸟麒麟背景：蓝白雷云、垂直雷柱、地面落点雷场与麒麟头剪影。
+  function drawKirinBackdrop(ctx, g, a, top, hh) {
+    var t = animTime;
+    // 深蓝夜空渐变
+    var bg = ctx.createLinearGradient(0, top, 0, top + hh);
+    bg.addColorStop(0, 'rgba(12,26,48,' + (0.92 * a).toFixed(3) + ')');
+    bg.addColorStop(0.5, 'rgba(20,48,86,' + (0.8 * a).toFixed(3) + ')');
+    bg.addColorStop(1, 'rgba(10,20,38,' + (0.92 * a).toFixed(3) + ')');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, top, W, hh);
+    // 顶部雷云：几团半透明云块
+    for (var ci = 0; ci < 6; ci++) {
+      var cx0 = (ci / 6) * W + Math.sin(t * 0.4 + ci) * 30;
+      var cy0 = top + 70 + (ci % 3) * 34;
+      var cg = ctx.createRadialGradient(cx0, cy0, 10, cx0, cy0, 220);
+      cg.addColorStop(0, 'rgba(150,205,255,' + (0.20 * a).toFixed(3) + ')');
+      cg.addColorStop(1, 'rgba(80,140,220,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(cx0, cy0, 220, 0, Math.PI * 2); ctx.fill();
+    }
+    // 垂直雷柱：从顶部贯下，周期性闪动
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var bi = 0; bi < 4; bi++) {
+      var bx = 90 + bi * 180 + Math.sin(t * 9 + bi * 2) * 24;
+      var flash = 0.35 + 0.65 * Math.abs(Math.sin(t * 13 + bi * 1.7));
+      drawKirinBolt(ctx, bx, top, bx + Math.sin(t * 17 + bi) * 50, top + hh * 0.92, 900 + bi * 53 + Math.floor(t * 30),
+        bi % 2 === 0 ? '#bdefff' : '#e7fbff', 3 + (bi % 2) * 1.5, 0.85 * a * flash);
+    }
+    ctx.restore();
+    // 地面雷场圆
+    var gy = top + hh * 0.68;
+    var rg = ctx.createRadialGradient(W / 2, gy, 20, W / 2, gy, 340);
+    rg.addColorStop(0, 'rgba(160,225,255,' + (0.20 * a).toFixed(3) + ')');
+    rg.addColorStop(0.6, 'rgba(60,130,220,' + (0.12 * a).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(40,100,220,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(W / 2, gy, 340, 0, Math.PI * 2); ctx.fill();
+    // 麒麟头剪影（半透明、缓慢下压）
+    if (typeof drawQilinEmblem === 'function') {
+      var hover = (Math.sin(t * 1.6) * 0.5 + 0.5);
+      drawQilinEmblem(ctx, W / 2, top + hh * 0.5 - hover * 26, 0.72, 0.28 * a);
+    }
+    // 角落雷光
+    for (var si = 0; si < 8; si++) {
+      var sa = si / 8 * Math.PI * 2 + t * 0.15;
+      drawKirinBolt(ctx, W / 2 + Math.cos(sa) * 420, gy + Math.sin(sa) * 300,
+        W / 2 + Math.cos(sa) * 300, gy + Math.sin(sa) * 220, 1200 + si * 17 + Math.floor(t * 20), '#bcefff', 2, 0.4 * a);
+    }
+  }
+
+  // 小樱·怪力认真一拳背景：粉红霞光、放射速度线、聚气旋涡。
+  function drawSakuraBackdrop(ctx, g, a, top, hh) {
+    var t = animTime;
+    var bg = ctx.createLinearGradient(0, top, 0, top + hh);
+    bg.addColorStop(0, 'rgba(70,28,54,' + (0.9 * a).toFixed(3) + ')');
+    bg.addColorStop(0.5, 'rgba(120,44,84,' + (0.8 * a).toFixed(3) + ')');
+    bg.addColorStop(1, 'rgba(40,18,30,' + (0.92 * a).toFixed(3) + ')');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, top, W, hh);
+    var cx = W / 2, cy = top + hh * 0.52;
+    // 中心粉白光晕
+    var glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 420);
+    glow.addColorStop(0, 'rgba(255,235,245,' + (0.32 * a).toFixed(3) + ')');
+    glow.addColorStop(0.5, 'rgba(255,130,185,' + (0.18 * a).toFixed(3) + ')');
+    glow.addColorStop(1, 'rgba(255,70,145,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, 420, 0, Math.PI * 2); ctx.fill();
+    // 放射速度线（向中心收束）
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < 28; i++) {
+      var ang = i / 28 * Math.PI * 2 + t * 0.25;
+      var inner = 130 + Math.sin(t * 9 + i) * 14;
+      var outer = 620;
+      ctx.strokeStyle = 'rgba(255,225,240,' + ((0.10 + 0.16 * ((i % 3) / 2)) * a).toFixed(3) + ')';
+      ctx.lineWidth = 3 + (i % 3) * 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
+      ctx.lineTo(cx + Math.cos(ang) * outer, cy + Math.sin(ang) * outer);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 聚气旋涡环
+    for (var r = 0; r < 3; r++) {
+      var rr = 180 + r * 70 + Math.sin(t * 5 + r) * 12;
+      ctx.strokeStyle = 'rgba(255,160,205,' + ((0.24 - r * 0.05) * a).toFixed(3) + ')';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([24, 18]); ctx.lineDashOffset = -t * 160 - r * 20;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
   }
 
   function drawBackground(ctx, top, cam) {
@@ -358,7 +493,7 @@
     rr(ctx, r.x, r.y, r.w, r.h, 16); ctx.stroke(); ctx.globalAlpha = 1;
 
     // 半身像立绘框（留空：等用户提供图片）
-    var pr = { x: r.x + 16, y: r.y + 14, w: r.w - 32, h: r.h - 96 };
+    var pr = { x: r.x + 16, y: r.y + 14, w: r.w - 32, h: r.h - 118 };
     ctx.fillStyle = 'rgba(12,20,26,0.85)';
     rr(ctx, pr.x, pr.y, pr.w, pr.h, 10); ctx.fill();
     ctx.strokeStyle = 'rgba(160,190,200,0.35)'; ctx.lineWidth = 1.5;
@@ -373,8 +508,11 @@
     }
 
     // 名字（下方）
-    center(ctx, h.name, r.x + r.w / 2, r.y + r.h - 40, 30, '#ffffff', 'rgba(0,0,0,0.6)');
-    center(ctx, h.skillName, r.x + r.w / 2, r.y + r.h - 14, 17, h.color);
+    center(ctx, h.name, r.x + r.w / 2, r.y + r.h - 52, 28, '#ffffff', 'rgba(0,0,0,0.6)');
+    center(ctx, h.skillName, r.x + r.w / 2, r.y + r.h - 28, 16, h.color);
+    // v3.7.3：小技能提示（佐助/鸣人/小樱）
+    var mini = h.miniName || (h.jumpName ? h.jumpName : '');
+    if (mini) center(ctx, '小技能：' + mini, r.x + r.w / 2, r.y + r.h - 8, 14, '#ffd9a0', 'rgba(0,0,0,0.55)');
   }
 
   function hitHero(p) {
@@ -490,6 +628,9 @@
     var cam = camPos(g);
     var ms = CFG.MAP_SCALE;
     drawBackground(ctx, CFG.HUD_H, cam);
+    // v3.7.3：奥义全屏背景（含角色、怪物一起震动）。放在世界层之前铺满，
+    // 之后的角色/怪物/特效都画在它上面并跟着一起抖。
+    drawUltBackdrop(ctx, g);
     ctx.save();
     // 世界 -> 屏幕：先平移到 HUD 下方，再按 MAP_SCALE 放大
     ctx.translate(0, CFG.HUD_H);
@@ -572,6 +713,31 @@
       if (moving) { path = sp.run[Math.floor(animTime * 10) % 4]; hop = Math.abs(Math.sin(animTime * 15)) * 2; }
       if (!drawSprite(ctx, path, p.x, p.y - hop, 26)) {
         drawNinja(ctx, p.x, p.y, 24, h.color, '', { hair: h.color });
+      }
+    }
+
+    // v3.7.3：鸣人「影分身之术」的分身（半透明鸣人形象，只有普攻，敌人优先锁定它们）。
+    if (g.hero === 'naruto' && g.shadowClones && g.shadowClones.length) {
+      var nsp = SPRITES.naruto;
+      for (var cli = 0; cli < g.shadowClones.length; cli++) {
+        var cl = g.shadowClones[cli];
+        ctx.save();
+        ctx.globalAlpha = 0.62;
+        var clhop = Math.abs(Math.sin(animTime * 12 + cli)) * 2;
+        var clonePath = nsp.run[Math.floor(animTime * 10 + cli) % 4];
+        if (!drawSprite(ctx, clonePath, cl.x, cl.y - clhop, 21)) {
+          drawNinja(ctx, cl.x, cl.y, 20, '#f0a34b', '', { hair: '#f0a34b' });
+        }
+        ctx.restore();
+        // 分身血条
+        if (cl.hp < cl.maxHp) {
+          ctx.fillStyle = '#4a2c1c';
+          rr(ctx, cl.x - 16, cl.y - 34, 32, 5, 2.5); ctx.fill();
+          ctx.fillStyle = '#f0a34b';
+          rr(ctx, cl.x - 16, cl.y - 34, Math.max(2, 32 * Math.max(0, cl.hp / cl.maxHp)), 5, 2.5); ctx.fill();
+        }
+        // 分身小标记
+        center(ctx, '分身', cl.x, cl.y + 40, 12, '#ffe1b0', 'rgba(0,0,0,0.7)');
       }
     }
 
@@ -684,6 +850,52 @@
         ctx.strokeStyle = hexA('#fff1c9', 1 - prog);
         ctx.lineWidth = 5 * (1 - prog) + 2;
         ctx.beginPath(); ctx.arc(ef.x, ef.y, 24 + 54 * prog, 0, Math.PI * 2); ctx.stroke();
+      } else if (ef.type === 'fire_explosion') {
+        // 豪火球爆炸：橙色火球膨胀 + 冲击环 + 火星。
+        var fprog = 1 - ef.t / ef.ttl;
+        var fa = Math.pow(1 - fprog, 1.2);
+        var fr = ef.r * (0.35 + 0.85 * fprog);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        var fg = ctx.createRadialGradient(ef.x, ef.y, fr * 0.08, ef.x, ef.y, fr);
+        fg.addColorStop(0, 'rgba(255,250,220,' + (0.95 * fa).toFixed(3) + ')');
+        fg.addColorStop(0.35, 'rgba(255,180,70,' + (0.75 * fa).toFixed(3) + ')');
+        fg.addColorStop(0.72, 'rgba(255,90,30,' + (0.36 * fa).toFixed(3) + ')');
+        fg.addColorStop(1, 'rgba(180,40,10,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, fr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,220,150,' + (0.9 * fa).toFixed(3) + ')';
+        ctx.lineWidth = 7 * (1 - fprog) + 1.5;
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * (0.4 + 1.0 * fprog), 0, Math.PI * 2); ctx.stroke();
+        for (var fi = 0; fi < 12; fi++) {
+          var fang = fi / 12 * Math.PI * 2 + fprog * 1.4;
+          var fd = ef.r * (0.5 + 1.1 * fprog);
+          ctx.fillStyle = 'rgba(255,' + (140 + (fi % 3) * 30) + ',50,' + (0.8 * fa).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(ef.x + Math.cos(fang) * fd, ef.y + Math.sin(fang) * fd, 4 + (fi % 3), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      } else if (ef.type === 'fire_breathe') {
+        // 喷出火球的一小段火舌。
+        var bprog = 1 - ef.t / ef.ttl;
+        var ba = 1 - bprog;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,170,60,' + (0.8 * ba).toFixed(3) + ')';
+        ctx.lineWidth = 9 * ba + 2; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ef.x + (ef.dx || 0) * 22, ef.y + (ef.dy || 0) * 22);
+        ctx.lineTo(ef.x + (ef.dx || 0) * (50 + 60 * bprog), ef.y + (ef.dy || 0) * (50 + 60 * bprog));
+        ctx.stroke();
+        ctx.restore();
+      } else if (ef.type === 'clone_puff') {
+        // 影分身烟雾。
+        var pprog = 1 - ef.t / ef.ttl;
+        var pa = Math.pow(1 - pprog, 1.1);
+        for (var pi2 = 0; pi2 < 6; pi2++) {
+          var pang = pi2 / 6 * Math.PI * 2 + 0.3;
+          var pdist = 16 + 46 * pprog;
+          ctx.fillStyle = 'rgba(235,230,220,' + (0.55 * pa).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(ef.x + Math.cos(pang) * pdist, ef.y + Math.sin(pang) * pdist, 12 - 4 * pprog, 0, Math.PI * 2); ctx.fill();
+        }
       } else if (ef.type === 'sakura_ult_impact') {
         // 认真一拳命中点：由白到粉的爆裂星芒与多重冲击环。
         var ia = Math.pow(1 - prog, 1.35);
@@ -733,6 +945,10 @@
         drawCrabShot(ctx, pr);
         continue;
       }
+      if (pr.kind === 'fireball') {
+        drawFireball(ctx, pr);
+        continue;
+      }
       if (pr.phase === 'fly') {
         drawRasengan(ctx, pr.x, pr.y, pr.radius, animTime * 16, 1);
         // 拖尾
@@ -761,6 +977,8 @@
     if (g.hero === 'sakura') drawSakuraWorld(ctx, g);
     // 鸣人/佐助/小樱：奥义按住拖动时显示方向/选点/冲击波走廊预览
     if (C.isDragSkill(g.hero) && g.skillAim && g.skillAim.active) drawUltAimWorld(ctx, g);
+    // 佐助小技能：按住拖动火球瞄准方向
+    if (g.hero === 'sasuke' && g.fireballAim && g.fireballAim.active) drawFireballAim(ctx, g);
 
     // 角色名（保证在玩家附近可见，不被敌人挡住）
     if (g.mode === 'play') {
@@ -877,6 +1095,45 @@
         ctx.restore();
       }
     }
+
+    // v3.7.3：小技能（佐助 火遁·豪火球 / 鸣人 影分身之术），按住拖动松手释放。
+    if (g.hero === 'sasuke' || g.hero === 'naruto') {
+      drawMiniButton(ctx, g);
+    }
+  }
+
+  // 小技能按钮：同样“按住拖动、松手释放”；冷却时显示倒计时。
+  function drawMiniButton(ctx, g) {
+    var mx = MINI_BTN.x, my = MINI_BTN.y, mr = 58;
+    var isSasuke = g.hero === 'sasuke';
+    var cd = isSasuke ? (g.fireballCd || 0) : (g.shadowCloneCd || 0);
+    var cdMax = isSasuke ? CFG.FIREBALL_CD : CFG.SHADOW_CLONE_CD;
+    var ready = cd <= 0.001;
+    var aiming = isSasuke && g.fireballAim && g.fireballAim.active;
+    ctx.save();
+    ctx.fillStyle = aiming ? 'rgba(214,96,32,0.96)' : (isSasuke ? (ready ? 'rgba(150,70,30,0.9)' : 'rgba(60,42,34,0.86)')
+      : (ready ? 'rgba(140,96,36,0.9)' : 'rgba(52,46,40,0.86)'));
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+    if (!ready && cd > 0) {
+      var frac = cd / cdMax;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath(); ctx.moveTo(mx, my);
+      ctx.arc(mx, my, mr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = aiming ? '#ffd9a6' : (ready ? (isSasuke ? 'rgba(255,170,90,0.85)' : 'rgba(255,220,150,0.85)') : 'rgba(255,255,255,0.18)');
+    ctx.lineWidth = aiming ? 4 : 3;
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.stroke();
+    center(ctx, isSasuke ? '火球' : '分身', mx, my - 2, 22, '#ffffff', 'rgba(0,0,0,0.45)');
+    var hint = ready ? (isSasuke ? (aiming ? '松手发射' : '拖动瞄准') : '点击释放') : (cd.toFixed(1) + 's');
+    center(ctx, hint, mx, my + 24, 14, aiming ? '#ffffff' : (ready ? '#ffe0b8' : '#cfc6bb'), 'rgba(0,0,0,0.5)');
+    // 鸣人：显示当前分身数量与继承比例
+    if (!isSasuke) {
+      var cnt = C.shadowCloneCount ? C.shadowCloneCount(g) : 2;
+      var inh = C.shadowCloneInherit ? Math.round(C.shadowCloneInherit(g) * 100) : 50;
+      center(ctx, cnt + '个·' + inh + '%', mx, my + 43, 12, '#ffe6c4', 'rgba(0,0,0,0.55)');
+    }
+    ctx.restore();
   }
 
   function drawBanner(ctx, g) {
@@ -1218,6 +1475,18 @@
         ctx.beginPath(); ctx.arc(d.startX + (p.x - d.startX) * t, d.startY + (p.y - d.startY) * t, 18 - k * 3, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
+      // v3.7.3：樱花跃冲刺期间无敌——身上套一层金粉色护罩。
+      if (C.isPlayerInvulnerable && C.isPlayerInvulnerable(g)) {
+        var ipulse = 0.5 + 0.5 * Math.sin(animTime * 22);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,238,170,' + (0.55 + 0.35 * ipulse).toFixed(3) + ')';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 40 + ipulse * 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,150,200,' + (0.35 + 0.2 * ipulse).toFixed(3) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 52 - ipulse * 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
     }
     if (g.sakuraAim && g.sakuraAim.active) {
       var dx = g.sakuraAim.dx, dy = g.sakuraAim.dy;
@@ -1497,6 +1766,42 @@
     ctx.restore();
   }
 
+  // 佐助小技能「火遁·豪火球」的拖动瞄准：橙色虚线 + 方向箭头 + 爆炸范围预览圈。
+  function drawFireballAim(ctx, g) {
+    var aim = g.fireballAim;
+    if (!aim || !aim.active) return;
+    var dx = aim.dx, dy = aim.dy;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len <= 4) return;
+    var ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    var p = g.player;
+    var range = C.fireballRange ? C.fireballRange(g) : CFG.FIREBALL_RANGE;
+    var ex = p.x + ux * range, ey = p.y + uy * range;
+    var rad = C.fireballExplosionRadius ? C.fireballExplosionRadius(g) : CFG.FIREBALL_EXPLOSION_RADIUS;
+    ctx.save();
+    // 爆炸范围预览圈（远端点）
+    ctx.strokeStyle = 'rgba(255,170,80,0.35)'; ctx.lineWidth = 3;
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.arc(ex, ey, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    // 瞄准虚线
+    ctx.strokeStyle = 'rgba(255,190,90,0.95)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.setLineDash([16, 12]); ctx.lineDashOffset = -animTime * 90;
+    ctx.beginPath(); ctx.moveTo(p.x + ux * 34, p.y + uy * 34); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.setLineDash([]);
+    // 方向箭头
+    ctx.fillStyle = 'rgba(255,210,120,0.98)';
+    ctx.beginPath();
+    ctx.moveTo(ex + ux * 24, ey + uy * 24);
+    ctx.lineTo(ex - ux * 6 + nx * 14, ey - uy * 6 + ny * 14);
+    ctx.lineTo(ex - ux * 6 - nx * 14, ey - uy * 6 - ny * 14);
+    ctx.closePath(); ctx.fill();
+    // 玩家脚下的小火圈
+    ctx.strokeStyle = 'rgba(255,180,80,0.7)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
   function drawUltAimWorld(ctx, g) {
     var aim = g.skillAim;
     if (!aim || !aim.active) return;
@@ -1735,6 +2040,50 @@
     ctx.restore();
   }
 
+  // 佐助小技能「火遁·豪火球」的火球：大团橙色火焰 + 旋转火舌 + 拖尾。
+  function drawFireball(ctx, p) {
+    var x = p.x, y = p.y, r = p.radius || 34;
+    var sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1;
+    var ang = Math.atan2(p.vy, p.vx);
+    ctx.save();
+    // 拖尾火舌（沿反方向拉长）
+    ctx.translate(x, y); ctx.rotate(ang);
+    var tail = ctx.createLinearGradient(0, 0, -r * 3.4, 0);
+    tail.addColorStop(0, 'rgba(255,190,70,0.85)');
+    tail.addColorStop(0.45, 'rgba(255,110,30,0.45)');
+    tail.addColorStop(1, 'rgba(200,50,10,0)');
+    ctx.fillStyle = tail;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.95);
+    ctx.quadraticCurveTo(-r * 1.8, -r * 0.5, -r * 3.4, 0);
+    ctx.quadraticCurveTo(-r * 1.8, r * 0.5, 0, r * 0.95);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // 火球本体：径向渐变 + 跳动火舌
+    ctx.save();
+    var g1 = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r * 1.35);
+    g1.addColorStop(0, '#fff6cf');
+    g1.addColorStop(0.3, '#ffd75e');
+    g1.addColorStop(0.62, '#ff8a2a');
+    g1.addColorStop(1, 'rgba(190,45,10,0.5)');
+    ctx.fillStyle = g1;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.05, 0, Math.PI * 2); ctx.fill();
+    for (var i = 0; i < 7; i++) {
+      var a = animTime * 6 + i * 0.9;
+      var len = r * (1.25 + 0.35 * Math.abs(Math.sin(animTime * 9 + i)));
+      ctx.strokeStyle = 'rgba(255,' + (150 + (i % 3) * 30) + ',60,0.75)';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7);
+      ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,252,235,0.92)';
+    ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.32, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   // 螺旋丸（蓝色旋转球）：球体 + 3 条旋转弧线 + 高光
   function drawRasengan(ctx, x, y, r, spin, alpha) {
     ctx.save();
@@ -1893,7 +2242,7 @@
   }
 
   var render = {
-    W: W, H: H, JOY_CENTER: JOY_CENTER, ATTACK_BTN: ATTACK_BTN, SKILL_BTN: SKILL_BTN,
+    W: W, H: H, JOY_CENTER: JOY_CENTER, ATTACK_BTN: ATTACK_BTN, SKILL_BTN: SKILL_BTN, MINI_BTN: MINI_BTN,
     CARD_NARUTO: CARD_NARUTO, CARD_HASHI: CARD_HASHI,
     drawLevelSelect: drawLevelSelect, drawSelect: drawSelect, drawHud: drawHud, drawPlay: drawPlay, drawOver: drawOver,
     drawLevelUp: drawLevelUp, hitUpgrade: hitUpgrade, hitHero: hitHero, hitLevel: hitLevel,
