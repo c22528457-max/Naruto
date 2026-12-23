@@ -48,8 +48,9 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战-v3.7.3-debug-apk
+          name: naruto-v3.7.3-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
 
       - name: Publish APK to repository
         env:
@@ -59,27 +60,25 @@ jobs:
           APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)
           test -n "$APK"
           ls -la "$APK"
-          curl -sSL -X POST "https://api.github.com/repos/c22528457-max/Naruto/releases" \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            -d '{"tag_name":"v3.7.3","name":"忍界生存战 v3.7.3","body":"GitHub Actions 构建的 v3.7.3 安装包","draft":false,"prerelease":false}' \
-            -o /tmp/rel.json -w "release_http=%{http_code}\n" || true
-          cat /tmp/rel.json | head -c 500
-          REL_ID=$(python3 -c "import json;print(json.load(open('/tmp/rel.json')).get('id',''))" 2>/dev/null || true)
-          echo "REL_ID=$REL_ID"
-          if [ -n "$REL_ID" ]; then
-            curl -sSL -X POST "https://uploads.github.com/repos/c22528457-max/Naruto/releases/${REL_ID}/assets?name=naruto-v3.7.3-debug.apk" \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Content-Type: application/vnd.android.package-archive" \
-              --data-binary @"$APK" \
-              -o /tmp/asset.json -w "asset_http=%{http_code}\n" || true
-            cat /tmp/asset.json | head -c 300
-          else
-            echo "Release creation failed, falling back to git push"
-            APK_ABS=$(realpath "$APK")
-            cd /tmp && rm -rf pub && mkdir pub && cd pub
-            git init -q && git checkout -q --orphan apk-downloads
-            cp "$APK_ABS" "忍界生存战-v3.7.3-debug.apk"
-            git add . && git -c user.name="actions-bot" -c user.email="actions@github.com" commit -qm "Update APK v3.7.3"
-            git push -f "https://x-access-token:${GH_TOKEN}@github.com/c22528457-max/Naruto.git" HEAD:apk-downloads && echo PUSH_OK
-          fi
+          python3 - <<'PY'
+          import base64, json, os, urllib.request
+          token = os.environ["GH_TOKEN"]
+          repo = "c22528457-max/Naruto"
+          def api(path, method="GET", data=None):
+              req = urllib.request.Request("https://api.github.com" + path, method=method, data=data,
+                  headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"})
+              return urllib.request.urlopen(req, timeout=60)
+          # 读取现有文件 sha（如果存在）
+          existing_sha = None
+          try:
+              r = api("/repos/%s/contents/releases/naruto-v3.7.3-debug.apk" % repo)
+              existing_sha = json.load(r).get("sha")
+          except Exception as e:
+              print("no existing file:", e)
+          data = open(os.path.join("android/app/build/outputs/apk/debug", [f for f in os.listdir("android/app/build/outputs/apk/debug") if f.endswith(".apk")][0]), "rb").read()
+          body = {"message": "CI: upload v3.7.3 debug APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          if existing_sha:
+              body["sha"] = existing_sha
+          r = api("/repos/%s/contents/releases/naruto-v3.7.3-debug.apk" % repo, "PUT", json.dumps(body).encode())
+          print("upload status:", r.status)
+          PY
