@@ -1545,7 +1545,7 @@
           continue;
         }
         if (!clone && dist(p, g.player) <= p.radius + CONFIG.PLAYER_RADIUS) {
-          hurtPlayer(g, p.damage);
+          hurtPlayer(g, p.damage, p.ownerName || '敌方远程攻击');
           g.projectiles.splice(i, 1);
           continue;
         }
@@ -1838,7 +1838,7 @@
         // 破土瞬间震屏一次（即使玩家在圈外也触发；伤害仍只对圈内玩家生效）。
         triggerScreenShake(g, 0.30, 0.65);
         if (dist(g.player, e) <= CONFIG.CENTIPEDE_BURROW_RADIUS) {
-          hurtPlayer(g, CONFIG.CENTIPEDE_EMERGE_DAMAGE);
+          hurtPlayer(g, CONFIG.CENTIPEDE_EMERGE_DAMAGE, '蜈蚣');
         }
         e.burrowState = 0;
         e.burrowT = 0;
@@ -1993,7 +1993,7 @@
     var nx = ox + e.rhinoDirX * step, ny = oy + e.rhinoDirY * step;
     if (!e.rhinoHitPlayer && segmentCircleHit(ox, oy, nx, ny, g.player.x, g.player.y, e.radius + CONFIG.PLAYER_RADIUS)) {
       e.rhinoHitPlayer = true;
-      hurtPlayer(g, g.player.maxHp * CONFIG.RHINO_CHARGE_PERCENT);
+      hurtPlayer(g, g.player.maxHp * CONFIG.RHINO_CHARGE_PERCENT, '犀牛');
       if (g.mode !== 'play') {
         e.x = nx; e.y = ny;
         e.rhinoChargeRemaining = Math.max(0, (e.rhinoChargeRemaining || 0) - step);
@@ -2108,7 +2108,7 @@
       } else if (d < e.radius + CONFIG.PLAYER_RADIUS && e.attackCd <= 0) {
         e.attackCd = PAIN_ATTACK_INTERVAL;
         var dmg = e.boss ? PAIN_DMG[e.kind] : (e.dmg !== undefined ? e.dmg : 4);
-        hurtPlayer(g, dmg);
+        hurtPlayer(g, dmg, e.name || (e.boss ? PAIN_NAMES[e.kind] : '通灵兽'));
         if (g.mode !== 'play') return;
       }
     }
@@ -2124,13 +2124,13 @@
       m.attackCd = Math.max(0, m.attackCd - dt);
       if (d < m.radius + CONFIG.PLAYER_RADIUS && m.attackCd <= 0) {
         m.attackCd = 1.0;
-        hurtPlayer(g, 2);
+        hurtPlayer(g, 2, (SUMMONS[m.kind] && SUMMONS[m.kind].name) || '通灵兽');
         if (g.mode !== 'play') return;
       }
     }
   }
 
-  function hurtPlayer(g, dmg) {
+  function hurtPlayer(g, dmg, killer) {
     // 胜负一旦确定，本帧后续伤害不能把已胜利/已结束的结果覆盖掉。
     if (g.mode !== 'play') return;
     // 樱花跃冲刺期间全程无敌：任何来源的伤害（接触、红圈、犀牛冲撞、弹道）都不生效。
@@ -2140,7 +2140,9 @@
     if (g.player.hp <= 0) {
       g.player.hp = 0;
       g.mode = 'over';
-      setBanner(g, '挑战结束', 1, 'bad');
+      g.killerName = killer || '未知敌人';
+      g.deathMessage = '你被' + g.killerName + '击杀';
+      setBanner(g, g.deathMessage, 3.5, 'bad');
     }
   }
 
