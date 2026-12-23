@@ -227,7 +227,7 @@
     var sx = so.x, sy = so.y;
     ctx.save();
     // 先把原场景压暗，让专属背景更突出
-    ctx.fillStyle = 'rgba(5,9,16,' + (0.62 * a).toFixed(3) + ')';
+    ctx.fillStyle = 'rgba(5,9,16,' + (0.16 * a).toFixed(3) + ')';
     ctx.fillRect(0, top, W, hh);
     ctx.beginPath(); ctx.rect(0, top, W, hh); ctx.clip();
     ctx.save();
@@ -243,9 +243,9 @@
     var t = animTime;
     // 深蓝夜空渐变
     var bg = ctx.createLinearGradient(0, top, 0, top + hh);
-    bg.addColorStop(0, 'rgba(12,26,48,' + (0.92 * a).toFixed(3) + ')');
-    bg.addColorStop(0.5, 'rgba(20,48,86,' + (0.8 * a).toFixed(3) + ')');
-    bg.addColorStop(1, 'rgba(10,20,38,' + (0.92 * a).toFixed(3) + ')');
+    bg.addColorStop(0, 'rgba(12,26,48,' + (0.18 * a).toFixed(3) + ')');
+    bg.addColorStop(0.5, 'rgba(20,48,86,' + (0.14 * a).toFixed(3) + ')');
+    bg.addColorStop(1, 'rgba(10,20,38,' + (0.18 * a).toFixed(3) + ')');
     ctx.fillStyle = bg;
     ctx.fillRect(0, top, W, hh);
     // 顶部雷云：几团半透明云块
@@ -279,7 +279,7 @@
     // 麒麟头剪影（半透明、缓慢下压）
     if (typeof drawQilinEmblem === 'function') {
       var hover = (Math.sin(t * 1.6) * 0.5 + 0.5);
-      drawQilinEmblem(ctx, W / 2, top + hh * 0.5 - hover * 26, 0.72, 0.28 * a);
+      drawQilinEmblem(ctx, W / 2, top + hh * 0.5 - hover * 26, 0.72, 0.075 * a);
     }
     // 角落雷光
     for (var si = 0; si < 8; si++) {
@@ -980,13 +980,13 @@
         continue;
       }
       if (pr.phase === 'fly') {
-        drawRasengan(ctx, pr.x, pr.y, pr.radius, animTime * 16, 1);
+        (g.hero === 'naruto' ? drawRasenshuriken(ctx, pr.x, pr.y, pr.radius, animTime * 16, 1) : drawRasengan(ctx, pr.x, pr.y, pr.radius, animTime * 16, 1));
         // 拖尾
         ctx.fillStyle = 'rgba(143,216,255,0.25)';
         ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.radius * 1.5, 0, Math.PI * 2); ctx.fill();
       } else {
         // 落地旋转：球体 + 旋转弧线 + 逐渐变大
-        drawRasengan(ctx, pr.x, pr.y, pr.radius, animTime * 20, 1);
+        (g.hero === 'naruto' ? drawRasenshuriken(ctx, pr.x, pr.y, pr.radius, animTime * 20, 1) : drawRasengan(ctx, pr.x, pr.y, pr.radius, animTime * 20, 1));
         ctx.strokeStyle = 'rgba(216,244,255,0.8)';
         ctx.lineWidth = 3;
         for (var a1 = 0; a1 < 3; a1++) {
@@ -2130,6 +2130,54 @@
     ctx.fillStyle = 'rgba(255,252,235,0.96)';
     ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.32, r * 0.22, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+  }
+
+  // 风遁·螺旋手里剑：中心螺旋丸 + 多层风刃/旋风翼片，持续高速旋转。
+  // 仅改变鸣人奥义的视觉表现，不改弹道、碰撞、伤害或冷却。
+  function drawRasenshuriken(ctx, x, y, r, spin, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(spin * 0.72);
+    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = 'lighter';
+    var pulse = 1 + Math.sin(animTime * 17) * 0.045;
+    var outer = r * 2.55 * pulse;
+    var halo = ctx.createRadialGradient(0, 0, r * 0.25, 0, 0, outer);
+    halo.addColorStop(0, 'rgba(235,252,255,0.52)');
+    halo.addColorStop(0.42, 'rgba(113,211,255,0.22)');
+    halo.addColorStop(1, 'rgba(75,160,255,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(0, 0, outer, 0, Math.PI * 2); ctx.fill();
+    for (var wi = 0; wi < 8; wi++) {
+      var wa = wi * Math.PI / 4;
+      var wobble = Math.sin(animTime * 20 + wi * 1.7) * r * 0.10;
+      var inner = r * 0.48;
+      var tip = outer * (0.92 + 0.06 * Math.sin(animTime * 13 + wi));
+      ctx.save(); ctx.rotate(wa);
+      var blade = ctx.createLinearGradient(inner, 0, tip, 0);
+      blade.addColorStop(0, 'rgba(245,255,255,0.92)');
+      blade.addColorStop(0.45, 'rgba(154,226,255,0.76)');
+      blade.addColorStop(1, 'rgba(75,166,255,0.04)');
+      ctx.fillStyle = blade;
+      ctx.beginPath();
+      ctx.moveTo(inner, -r * 0.20);
+      ctx.quadraticCurveTo(r * 0.95, -r * (0.55 + wobble / r), tip, 0);
+      ctx.quadraticCurveTo(r * 0.98, r * (0.52 + wobble / r), inner, r * 0.20);
+      ctx.quadraticCurveTo(r * 0.78, 0, inner, -r * 0.20);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(224,249,255,0.82)';
+      ctx.lineWidth = Math.max(1.5, r * 0.045); ctx.stroke();
+      ctx.restore();
+    }
+    for (var wr = 0; wr < 3; wr++) {
+      ctx.strokeStyle = 'rgba(213,247,255,' + (0.62 - wr * 0.13) + ')';
+      ctx.lineWidth = Math.max(2, r * (0.075 - wr * 0.012));
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (0.82 + wr * 0.24), spin * (wr % 2 ? -1 : 1) + wr, spin * (wr % 2 ? -1 : 1) + wr + 2.15);
+      ctx.stroke();
+    }
+    ctx.restore();
+    drawRasengan(ctx, x, y, r * 0.72, spin * 1.35, alpha);
   }
 
   // 螺旋丸（蓝色旋转球）：球体 + 3 条旋转弧线 + 高光
