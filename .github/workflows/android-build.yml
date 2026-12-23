@@ -49,8 +49,11 @@ jobs:
           gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
           RC=${PIPESTATUS[0]}
           echo "GRADLE_RC=$RC"
-          tail -30 /tmp/gradle.log | while IFS= read -r line; do
+          grep -n -i -E "FAILED|What went wrong|error:|> Task .* FAILED|Could not|Caused by|Execution failed" /tmp/gradle.log | head -30 | while IFS= read -r line; do
             echo "::error::${line}"
+          done
+          grep -n -A 12 "What went wrong" /tmp/gradle.log | head -40 | while IFS= read -r line; do
+            echo "::error::W ${line}"
           done
           exit $RC
 
