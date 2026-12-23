@@ -156,7 +156,7 @@ jobs:
           NODE
 
 
-      - name: Validate Madara v4.0.9 three-second Ten Tails meteor ultimate
+      - name: Validate Madara v4.1.0 three-second Ten Tails meteor ultimate
         run: |
           node --check web/core.js
           node --check web/render.js
@@ -186,7 +186,7 @@ jobs:
           assert.ok(renderer.includes('Math.pow(blast, 0.42)'), 'impact must produce a sharp, intense whiteout');
           assert.ok(renderer.includes("'#ff9a32'"), 'meteor must have glowing lava cracks like the reference');
           assert.ok(renderer.includes('ctx.createRadialGradient(ef.x,ef.y,8,ef.x,ef.y,blastR)'), 'impact must render a layered nuclear bloom');
-          console.log('Madara v4.0.9 three-second meteor ultimate checks passed');
+          console.log('Madara v4.1.0 three-second meteor ultimate checks passed');
           NODE
 
       - name: Validate Madara v4.0.6 full-body directional Susanoo rendering
@@ -210,6 +210,18 @@ jobs:
           const full=C.createGame('madara'); C.activateMadaraSusanoo(full);
           assert.equal(full.attackCd,0);
           console.log('Madara v4.0.1 checks passed');
+          NODE
+
+      - name: Validate pause menu and drag-to-cancel controls
+        run: |
+          node --check web/main.js
+          node <<'NODE'
+          const fs = require('node:fs');
+          const src = fs.readFileSync('web/main.js','utf8');
+          for (const marker of ['function isSkillCancelPoint(p)', 'function drawSkillCancel(ctx)', '松开取消', '!isSkillCancelPoint(mup)', '!isSkillCancelPoint(up)', '!isSkillCancelPoint(p)', "state.screen = 'paused'", '重新开始本关']) {
+            if (!src.includes(marker)) throw new Error('Missing pause/cancel behavior: ' + marker);
+          }
+          console.log('Pause menu and drag-to-cancel checks passed');
           NODE
 
       - name: Prepare web assets
@@ -250,7 +262,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v4.0.9-apk
+          name: 忍界生存战版本整合-v4.1.0-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -268,7 +280,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v4.0.9.apk"
+          path = "releases/naruto-v4.1.0.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -281,7 +293,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v4.0.9 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v4.1.0 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
