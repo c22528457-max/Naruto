@@ -73,7 +73,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: naruto-v3.7.3-debug-apk
+          name: 忍界生存战版本整合-v3.7.4-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -98,12 +98,12 @@ jobs:
           # 读取现有文件 sha（如果存在）
           existing_sha = None
           try:
-              r = api("/repos/%s/contents/releases/naruto-v3.7.3-debug.apk" % repo)
+              r = api("/repos/%s/contents/releases/忍界生存战版本整合/忍界生存战-v3.7.4.apk" % repo)
               existing_sha = json.load(r).get("sha")
           except Exception as e:
               print("no existing file:", e)
           data = open(os.path.join("android/app/build/outputs/apk/debug", [f for f in os.listdir("android/app/build/outputs/apk/debug") if f.endswith(".apk")][0]), "rb").read()
-          body = {"message": "CI: upload v3.7.3 debug APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v3.7.4 APK to version integration folder", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           r = api("/repos/%s/contents/releases/naruto-v3.7.3-debug.apk" % repo, "PUT", json.dumps(body).encode())
