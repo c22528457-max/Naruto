@@ -193,7 +193,7 @@
       sasuke: { suit:'#343d50', suit2:'#536078', dark:'#171d29', hair:'#24232b', skin:'#edc19f', band:'#343e52', metal:'#aab6c7', accent:'#c9d6e9' },
       sakura: { suit:'#d94d79', suit2:'#f07da0', dark:'#304052', hair:'#ed91b0', skin:'#f3c7a7', band:'#8a3d5b', metal:'#c7cbd0', accent:'#ffe1ed' },
       hashirama: { suit:'#526d58', suit2:'#718b68', dark:'#332b27', hair:'#3c302b', skin:'#dca980', band:'#554b43', metal:'#b7b8ae', accent:'#d6c7a6' },
-      madara: { suit:'#70434b', suit2:'#94565b', dark:'#28232b', hair:'#30252b', skin:'#e5b392', band:'#633b43', metal:'#b8a9a0', accent:'#d6a6a0' }
+      madara: { suit:'#762b35', suit2:'#a7444c', dark:'#17151b', hair:'#090a10', skin:'#f0d4c4', band:'#30232b', metal:'#c8b9b2', accent:'#d9b66f' }
     };
     var s = styles[heroId] || styles.naruto;
     var dir = 0;
@@ -250,6 +250,15 @@
       ctx.strokeStyle = s.suit2; ctx.lineWidth = 5.1;
       ctx.beginPath(); ctx.moveTo(sign * 1.1, 6.5); ctx.lineTo(sign * 0.4, 12.2); ctx.stroke();
       ctx.fillStyle = s.skin; ctx.beginPath(); ctx.arc(sign * 0.4, 13.4, 2.7, 0, Math.PI * 2); ctx.fill();
+      if (heroId === 'madara' && sign < 0) {
+        // 左臂写轮眼绷带：交错浅灰缠绕线与红色眼纹护符。
+        ctx.strokeStyle = '#c7b9b2'; ctx.lineWidth = 1.45;
+        for (var bandI=0; bandI<4; bandI++) {
+          ctx.beginPath(); ctx.moveTo(-2.1,4.2+bandI*2); ctx.lineTo(2.0,6.1+bandI*2); ctx.stroke();
+        }
+        ctx.fillStyle = '#8f1827'; ctx.beginPath(); ctx.arc(0.2,10.8,1.8,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#e2c5a0'; ctx.fillRect(-1.5,12.5,1,3); ctx.fillRect(0.2,12.5,1,3);
+      }
       ctx.restore();
     }
     drawArm(-1, Math.PI, true);
@@ -282,8 +291,24 @@
       ctx.fillStyle = '#463a32'; ctx.fillRect(-bodyW/2-2, -6, 3, 13); ctx.fillRect(bodyW/2-1, -6, 3, 13);
       ctx.strokeStyle = s.accent; ctx.lineWidth = 1; ctx.strokeRect(-bodyW/2+2, -5, bodyW-4, 8);
     } else if (heroId === 'madara') {
-      ctx.fillStyle = '#9b5a5c'; ctx.fillRect(-bodyW/2-2, -7, 3, 14); ctx.fillRect(bodyW/2-1, -7, 3, 14);
-      ctx.fillStyle = '#3a2830'; ctx.fillRect(-bodyW/2+1, 1, bodyW-2, 3);
+      // 深红羽织叠穿黑色战甲，金色滚边沿肩线和下摆走向。
+      ctx.fillStyle = '#17151b';
+      ctx.fillRect(-bodyW/2-3, -8, 5, 16); ctx.fillRect(bodyW/2-2, -8, 5, 16);
+      ctx.fillStyle = '#842d38';
+      ctx.beginPath(); ctx.moveTo(-bodyW/2-3,-9); ctx.lineTo(-bodyW/2+2,-11); ctx.lineTo(-2,7); ctx.lineTo(-bodyW/2-2,9); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(bodyW/2+3,-9); ctx.lineTo(bodyW/2-2,-11); ctx.lineTo(2,7); ctx.lineTo(bodyW/2+2,9); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#e0bd72'; ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.moveTo(-bodyW/2-2,-8); ctx.lineTo(-bodyW/2+1,-5); ctx.lineTo(-2,8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bodyW/2+2,-8); ctx.lineTo(bodyW/2-1,-5); ctx.lineTo(2,8); ctx.stroke();
+      ctx.fillStyle = '#11131a'; ctx.fillRect(-bodyW/2+2,-5,bodyW-4,10);
+      // 腰带、刀鞘与带日向纹样的原创小挂饰。
+      ctx.fillStyle = '#27232b'; ctx.fillRect(-bodyW/2-1,3,bodyW+2,3);
+      ctx.fillStyle = '#d4b56d'; ctx.fillRect(3,3,3,2);
+      ctx.save(); ctx.translate(side ? facing*5.5 : 8,5); ctx.rotate(-0.22*facing);
+      ctx.fillStyle = '#211b20'; ctx.fillRect(-1,-1,3,12);
+      ctx.fillStyle = '#d8c18a'; ctx.fillRect(-1,0,3,1.5);
+      ctx.fillStyle = '#b9c3cb'; ctx.beginPath(); ctx.moveTo(-0.5,11); ctx.lineTo(1.5,11); ctx.lineTo(0.5,16); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
     drawArm(1, 0, false);
 
@@ -312,8 +337,25 @@
       ctx.lineTo(8,-13); ctx.lineTo(-8,-13); ctx.closePath();
     }
     ctx.fill();
-    if (heroId === 'hashirama' || heroId === 'madara') {
+    if (heroId === 'hashirama') {
       ctx.fillRect(-10, -18, 3, 13); ctx.fillRect(7, -18, 3, 13);
+    } else if (heroId === 'madara') {
+      // 高束马尾：从后脑向上扬起，发束分叉，运动时随跑步节奏轻摆。
+      ctx.save();
+      ctx.translate(-2, -25);
+      ctx.rotate((moving ? Math.sin(phase) * 0.10 : 0) - 0.12);
+      ctx.fillStyle = '#080910';
+      ctx.beginPath(); ctx.moveTo(-3,1); ctx.quadraticCurveTo(-11,-10,-8,-20);
+      ctx.lineTo(-5,-17); ctx.lineTo(-3,-25); ctx.lineTo(0,-18);
+      ctx.lineTo(5,-23); ctx.lineTo(4,-14); ctx.quadraticCurveTo(8,-5,2,2); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#34313b'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(-2,-1); ctx.quadraticCurveTo(-8,-12,-5,-19); ctx.stroke();
+      ctx.restore();
+      // 凌乱额发，侧面也保留火焰状尖束。
+      ctx.fillStyle = '#090a10';
+      ctx.beginPath(); ctx.moveTo(-8,-23); ctx.lineTo(-13,-31); ctx.lineTo(-8,-29);
+      ctx.lineTo(-5,-36); ctx.lineTo(-2,-29); ctx.lineTo(3,-35); ctx.lineTo(4,-28);
+      ctx.lineTo(10,-31); ctx.lineTo(8,-22); ctx.closePath(); ctx.fill();
     }
     // 护额：正面和侧面可见金属叶标，背面只见绑带。
     ctx.fillStyle = s.band; ctx.fillRect(side ? -5 : -7, -24, side ? 10 : 14, 3.2);
@@ -332,6 +374,16 @@
       }
       if (heroId === 'sasuke') {
         ctx.strokeStyle = '#4a5365'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-5,-21); ctx.lineTo(5,-21); ctx.stroke();
+      }
+      if (heroId === 'madara') {
+        // 凌厉红瞳与勾玉点，右脸（画面左侧）保留对决刀疤。
+        ctx.fillStyle = '#a31325';
+        if (side) { ctx.fillRect(facing*2.5-1,-19,2.2,2); }
+        else { ctx.fillRect(-4,-19,2.2,2); ctx.fillRect(2,-19,2.2,2); }
+        ctx.fillStyle = '#080910';
+        ctx.beginPath(); ctx.arc(side ? facing*2.8 : -3,-18,0.65,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#8f4b48'; ctx.lineWidth = 1.15;
+        ctx.beginPath(); ctx.moveTo(-6,-17); ctx.lineTo(-4,-14); ctx.lineTo(-5,-12); ctx.stroke();
       }
     }
     ctx.restore();
