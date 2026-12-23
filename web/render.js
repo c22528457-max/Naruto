@@ -1140,32 +1140,32 @@
     // 大气层冲击波：多层压缩气环、超长等离子尾焰和蓝白色破空流线。
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
     var trail=ctx.createLinearGradient(mx,my-2050,mx,my+650);
-    trail.addColorStop(0,'rgba(25,65,180,0)');trail.addColorStop(.24,'rgba(55,130,255,.12)');
-    trail.addColorStop(.58,'rgba(85,175,255,.42)');trail.addColorStop(1,'rgba(235,250,255,.96)');
+    trail.addColorStop(0,'rgba(110,20,0,0)');trail.addColorStop(.24,'rgba(255,75,12,.18)');
+    trail.addColorStop(.58,'rgba(255,145,28,.48)');trail.addColorStop(1,'rgba(255,244,190,.98)');
     ctx.strokeStyle=trail;ctx.lineWidth=560;ctx.beginPath();ctx.moveTo(mx,my-1950);ctx.bezierCurveTo(mx-210,my-1050,mx+170,my-300,mx,my+620);ctx.stroke();
     for(var streak=0;streak<18;streak++){
       var sx=mx+Math.sin(streak*2.37+animTime*1.8)*340;
       var sy=my-1650+streak*118;
-      ctx.strokeStyle='rgba(125,205,255,'+(0.16+0.035*(streak%5))+')';ctx.lineWidth=7+(streak%4)*3;
+      ctx.strokeStyle='rgba(255,155,55,'+(0.18+0.035*(streak%5))+')';ctx.lineWidth=7+(streak%4)*3;
       ctx.beginPath();ctx.moveTo(sx-26,sy-240);ctx.quadraticCurveTo(sx+Math.sin(animTime*3+streak)*55,sy-70,sx,sy+150);ctx.stroke();
     }
     for(var ring=0;ring<3;ring++){
       var rr=360+ring*210+Math.sin(animTime*2+ring)*18;
-      ctx.strokeStyle='rgba(175,225,255,'+(0.48-ring*.11)+')';ctx.lineWidth=16-ring*3;
+      ctx.strokeStyle='rgba(255,190,95,'+(0.52-ring*.11)+')';ctx.lineWidth=16-ring*3;
       ctx.beginPath();ctx.ellipse(mx,my-1450+ring*150,rr,rr*.24,0,0,Math.PI*2);ctx.stroke();
     }
     ctx.restore();
     // 巨石直径约 2,900 世界单位；落点时中心仍在玩家上方 1,180，屏幕内只露出下方约三分之一，底缘正好撞上须佐。
     ctx.save();ctx.translate(mx,my);ctx.scale(scale,scale);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';
     var rock=ctx.createRadialGradient(-55,-85,12,0,0,190);
-    rock.addColorStop(0,'#e6edf3');rock.addColorStop(.16,'#a8b8c8');rock.addColorStop(.48,'#60758e');rock.addColorStop(.78,'#293c58');rock.addColorStop(1,'#0b1428');
-    ctx.fillStyle=rock;ctx.strokeStyle='#d8f1ff';ctx.lineWidth=7;
+    rock.addColorStop(0,'#75604b');rock.addColorStop(.16,'#574333');rock.addColorStop(.48,'#30251f');rock.addColorStop(.78,'#191614');rock.addColorStop(1,'#080707');
+    ctx.fillStyle=rock;ctx.strokeStyle='#ff9a32';ctx.lineWidth=7;
     ctx.beginPath();ctx.moveTo(-115,-35);ctx.lineTo(-98,-135);ctx.lineTo(-36,-177);ctx.lineTo(50,-184);ctx.lineTo(128,-126);ctx.lineTo(174,-35);ctx.lineTo(144,79);ctx.lineTo(66,158);ctx.lineTo(-42,181);ctx.lineTo(-135,112);ctx.lineTo(-176,24);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(8,18,34,.62)';
     for(var crater=0;crater<9;crater++){var ca=crater*2.399,cr=45+(crater%3)*36;ctx.beginPath();ctx.ellipse(Math.cos(ca)*cr,Math.sin(ca)*cr,17+(crater%4)*5,12+(crater%3)*4,ca,0,Math.PI*2);ctx.fill();}
-    // 岩层裂隙里透出灼热白蓝光，强化穿越大气时的高温质感。
-    ctx.globalCompositeOperation='lighter';ctx.shadowColor='#b9eaff';ctx.shadowBlur=38;
-    ctx.strokeStyle='rgba(205,240,255,.92)';ctx.lineWidth=5;ctx.beginPath();
+    // 岩层裂隙透出熔岩橙黄光，参照视频中的灼热龟裂陨石。
+    ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ff6a16';ctx.shadowBlur=42;
+    ctx.strokeStyle='rgba(255,174,48,.98)';ctx.lineWidth=8;ctx.beginPath();
     ctx.moveTo(-78,-112);ctx.lineTo(-35,-55);ctx.lineTo(-52,8);ctx.lineTo(8,55);ctx.lineTo(28,128);
     ctx.moveTo(42,-156);ctx.lineTo(22,-92);ctx.lineTo(91,-38);ctx.lineTo(72,38);ctx.stroke();ctx.shadowBlur=0;
     ctx.restore();
@@ -1574,8 +1574,8 @@
     }
     // 天碍震星撞击后的核爆式强光：先纯白过曝，再缓慢回落到暖白。
     if (g.hero === 'madara' && g.madaraMeteorFlash > 0) {
-      var blast = Math.min(1, g.madaraMeteorFlash / 2.6);
-      var blastAlpha = Math.min(0.995, Math.pow(blast, 0.58) * 1.08);
+      var blast = Math.min(1, g.madaraMeteorFlash / 0.85);
+      var blastAlpha = Math.min(0.995, Math.pow(blast, 0.42) * 1.08);
       ctx.fillStyle = 'rgba(255,255,255,' + blastAlpha.toFixed(3) + ')';
       ctx.fillRect(0, CFG.HUD_H, W, H - CFG.HUD_H);
     }
