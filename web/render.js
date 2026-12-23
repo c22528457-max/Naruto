@@ -312,13 +312,46 @@
     }
     drawArm(1, 0, false);
 
+    // 斑的后束长发：侧面沿后颈垂落，背面顺着脊背下垂；不随跑步甩成上扬尖刺。
+    if (heroId === 'madara' && (side || back)) {
+      ctx.save();
+      ctx.fillStyle = '#080910';
+      ctx.strokeStyle = '#25232d';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      if (side) {
+        ctx.moveTo(-facing*1.5, -25);
+        ctx.quadraticCurveTo(-facing*9, -22, -facing*10, -14);
+        ctx.quadraticCurveTo(-facing*12, -5, -facing*8, 8);
+        ctx.quadraticCurveTo(-facing*4, 4, -facing*4, -6);
+        ctx.quadraticCurveTo(-facing*5, -17, -facing*1.5, -25);
+      } else {
+        ctx.moveTo(-3.5, -27);
+        ctx.quadraticCurveTo(-7, -19, -6, -9);
+        ctx.quadraticCurveTo(-5, 1, 0, 9);
+        ctx.quadraticCurveTo(5, 1, 6, -9);
+        ctx.quadraticCurveTo(7, -19, 3.5, -27);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#302d37'; ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      if (side) {
+        ctx.moveTo(-facing*3, -20);
+        ctx.quadraticCurveTo(-facing*8, -9, -facing*6, 3);
+      } else {
+        ctx.moveTo(-1, -21); ctx.quadraticCurveTo(-3, -5, 0, 5);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 颈部与头部始终位于肩部上方；向下时看到脸，向上时看到后脑。
     ctx.fillStyle = s.skin; ctx.fillRect(-2.6, -13, 5.2, 5);
     ctx.fillStyle = s.skin;
     ctx.beginPath(); ctx.ellipse(side ? facing * 0.8 : 0, -19, side ? 6.2 : 7.7, 8.1, 0, 0, Math.PI * 2); ctx.fill();
     // 耳朵
     if (!side) { ctx.beginPath(); ctx.arc(-7.2, -18.5, 1.8, 0, Math.PI * 2); ctx.arc(7.2, -18.5, 1.8, 0, Math.PI * 2); ctx.fill(); }
-    // 发型轮廓：鸣人尖刺、佐助向后尖刺、小樱短发、柱间/斑长发。
+    // 发型轮廓：斑改为贴头的自然长发，不再使用上冲的火焰尖刺。
     ctx.fillStyle = s.hair;
     ctx.beginPath();
     if (heroId === 'naruto') {
@@ -331,31 +364,49 @@
     } else if (heroId === 'sakura') {
       ctx.moveTo(-9,-21); ctx.lineTo(-10,-30); ctx.lineTo(-4,-27); ctx.lineTo(0,-31);
       ctx.lineTo(8,-28); ctx.lineTo(10,-20); ctx.lineTo(8,-14); ctx.lineTo(-8,-14); ctx.closePath();
+    } else if (heroId === 'madara') {
+      // 圆顺的头顶轮廓，发量沿头型向后收，不向上炸开。
+      ctx.moveTo(-9,-19);
+      ctx.quadraticCurveTo(-12,-25,-9,-30);
+      ctx.quadraticCurveTo(-6,-34,0,-33);
+      ctx.quadraticCurveTo(8,-33,10,-27);
+      ctx.quadraticCurveTo(12,-22,8,-16);
+      ctx.lineTo(6,-14); ctx.quadraticCurveTo(0,-17,-6,-14);
+      ctx.closePath();
     } else {
       ctx.moveTo(-9,-21); ctx.lineTo(-13,-30); ctx.lineTo(-7,-28); ctx.lineTo(-4,-35);
       ctx.lineTo(1,-29); ctx.lineTo(6,-35); ctx.lineTo(12,-30); ctx.lineTo(9,-20);
       ctx.lineTo(8,-13); ctx.lineTo(-8,-13); ctx.closePath();
     }
     ctx.fill();
+
     if (heroId === 'hashirama') {
       ctx.fillRect(-10, -18, 3, 13); ctx.fillRect(7, -18, 3, 13);
     } else if (heroId === 'madara') {
-      // 高束马尾：从后脑向上扬起，发束分叉，运动时随跑步节奏轻摆。
-      ctx.save();
-      ctx.translate(-2, -25);
-      ctx.rotate((moving ? Math.sin(phase) * 0.10 : 0) - 0.12);
+      // 两侧长发顺着脸颊自然垂下；正面额发短而服帖，不遮挡红瞳。
       ctx.fillStyle = '#080910';
-      ctx.beginPath(); ctx.moveTo(-3,1); ctx.quadraticCurveTo(-11,-10,-8,-20);
-      ctx.lineTo(-5,-17); ctx.lineTo(-3,-25); ctx.lineTo(0,-18);
-      ctx.lineTo(5,-23); ctx.lineTo(4,-14); ctx.quadraticCurveTo(8,-5,2,2); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#34313b'; ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.moveTo(-2,-1); ctx.quadraticCurveTo(-8,-12,-5,-19); ctx.stroke();
-      ctx.restore();
-      // 凌乱额发，侧面也保留火焰状尖束。
-      ctx.fillStyle = '#090a10';
-      ctx.beginPath(); ctx.moveTo(-8,-23); ctx.lineTo(-13,-31); ctx.lineTo(-8,-29);
-      ctx.lineTo(-5,-36); ctx.lineTo(-2,-29); ctx.lineTo(3,-35); ctx.lineTo(4,-28);
-      ctx.lineTo(10,-31); ctx.lineTo(8,-22); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-8,-23); ctx.quadraticCurveTo(-11,-17,-9,-10);
+      ctx.lineTo(-6,-12); ctx.quadraticCurveTo(-7,-19,-4,-23); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(8,-23); ctx.quadraticCurveTo(11,-17,9,-10);
+      ctx.lineTo(6,-12); ctx.quadraticCurveTo(7,-19,4,-23); ctx.closePath(); ctx.fill();
+      if (!back) {
+        ctx.beginPath();
+        ctx.moveTo(-8,-25);
+        ctx.quadraticCurveTo(-6,-22,-4,-21);
+        ctx.quadraticCurveTo(-2,-22,-1,-25);
+        ctx.quadraticCurveTo(1,-22,3,-21);
+        ctx.quadraticCurveTo(5,-22,8,-25);
+        ctx.lineTo(8,-27); ctx.closePath(); ctx.fill();
+      }
+      // 发丝只保留细微纹理，不做上扬或火焰状分叉。
+      ctx.strokeStyle = '#292833'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(-6,-29); ctx.quadraticCurveTo(-1,-32,5,-29); ctx.stroke();
+      if (side || back) {
+        ctx.fillStyle = '#742633';
+        ctx.beginPath(); ctx.ellipse(back ? 0 : -facing*1.5, -29, 2.4, 1.25, 0, 0, Math.PI*2); ctx.fill();
+      }
     }
     // 护额：正面和侧面可见金属叶标，背面只见绑带。
     ctx.fillStyle = s.band; ctx.fillRect(side ? -5 : -7, -24, side ? 10 : 14, 3.2);
