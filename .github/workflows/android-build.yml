@@ -166,20 +166,25 @@ jobs:
           const g = C.createGame('madara');
           const px = g.player.x, py = g.player.y;
           assert.equal(C.playerSkill(g), true);
-          assert.equal(g.madaraMeteor.t, 5.4);
-          assert.equal(g.madaraMeteor.startY, py - 2450);
-          assert.equal(g.madaraMeteor.targetY, py - 750);
-          assert.equal(g.madaraSkillLock, 5.65);
-          assert.equal(g.madaraMiniLock, 5.4);
+          assert.equal(g.madaraMeteor.t, 8.0);
+          assert.equal(g.madaraMeteor.startY, py - 4200);
+          assert.equal(g.madaraMeteor.targetY, py - 1180);
+          assert.equal(g.madaraSkillLock, 8.25);
+          assert.equal(g.madaraMiniLock, 8.0);
           assert.ok(g.effects.some(e => e.type === 'madara_ult_half_susanoo'), 'ultimate must reuse the half-body Susanoo visual');
           assert.ok(!g.effects.some(e => e.type === 'madara_double_susanoo_ult'), 'old double-face Susanoo must not appear');
           const meteorFx = g.effects.find(e => e.type === 'madara_meteor');
-          assert.equal(meteorFx.startY, py - 2450);
-          assert.equal(meteorFx.targetY, py - 750);
-          for (let i = 0; i < 108; i++) C.update(g, 0.05);
+          assert.equal(meteorFx.startY, py - 4200);
+          assert.equal(meteorFx.targetY, py - 1180);
+          for (let i = 0; i < 160; i++) C.update(g, 0.05);
           assert.equal(g.madaraMeteor, null, 'meteor impacts after the slow fall');
-          assert.ok(g.madaraMeteorFlash > 1.8, 'impact triggers a long whiteout flash');
-          assert.ok(g.effects.some(e => e.type === 'madara_meteor_impact'), 'impact explosion is created');
+          assert.ok(g.madaraMeteorFlash > 2.4, 'impact triggers a long nuclear whiteout flash');
+          assert.ok(g.effects.some(e => e.type === 'madara_meteor_impact' && e.y === py), 'impact explosion is centered on the Susanoo');
+          const renderer = require('node:fs').readFileSync('web/render.js','utf8');
+          assert.ok(renderer.includes('var scale=7.6'), 'meteor must be enormous');
+          assert.ok(renderer.includes('var mx=ef.x;'), 'meteor must fall vertically from directly overhead');
+          assert.ok(renderer.includes('Math.pow(blast, 0.58)'), 'impact must retain a long, bright whiteout');
+          assert.ok(renderer.includes('ctx.createRadialGradient(ef.x,ef.y,8,ef.x,ef.y,blastR)'), 'impact must render a layered nuclear bloom');
           console.log('Madara v4.0.7 meteor ultimate checks passed');
           NODE
 
