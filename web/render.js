@@ -762,6 +762,7 @@
       drawHeroCard(ctx, i, order[i]);
     }
     center(ctx, '点击角色卡片开始（WASD 移动；普攻自动，奥义手动释放）', W / 2, 1160, 19, '#8fa5a2');
+    center(ctx, '客户端版本 v3.9.5', W / 2, 1210, 15, '#7da3ae');
   }
 
   function drawHeroCard(ctx, i, heroId) {
@@ -835,6 +836,8 @@
     rr(ctx, hx, hy, Math.max(6, hw * hpf), hh, 8); ctx.fill();
     text(ctx, 'HP ' + info.hp, hx + hw + 12, hy + 16, 18, '#ffffff');
     text(ctx, info.heroName, 692, hy + 16, 18, C.HEROES[g.hero].color, 'right');
+    text(ctx, 'v3.9.5', 692, 165, 12, '#829a9a', 'right');
+    if(g.hero==='madara')center(ctx,g.madaraSusanooT>0?'完全体须佐：双刀横斩 / 双刀地裂斩':'短按奥义：天碍震星 · 长按奥义：完全体须佐',W/2,166,13,'#79caff');
 
     // 等级 + 经验条（第三行左）
     text(ctx, 'Lv.' + g.level, 28, 112, 18, '#9fe8ff');
@@ -984,14 +987,117 @@
     ctx.fillStyle='#080a12';ctx.beginPath();ctx.ellipse(0,-2,10,13,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#080a12';ctx.beginPath();ctx.moveTo(-11,-8);ctx.quadraticCurveTo(-18,-28,-7,-36);ctx.quadraticCurveTo(0,-42,9,-32);ctx.quadraticCurveTo(17,-20,10,-8);ctx.closePath();ctx.fill();
     ctx.fillStyle='#a92f48';ctx.fillRect(-8,13,16,5);
-    // 完全体须佐下半身：双腿交替迈步，跟随玩家移动。
-    var walking=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05;var stride=walking?Math.sin(animTime*10)*15:Math.sin(animTime*2)*1.5;
-    for(var leg=-1;leg<=1;leg+=2){ctx.save();ctx.translate(leg*31,68);ctx.rotate(leg*stride*0.012);ctx.fillStyle='#09234d';ctx.strokeStyle='#55b7ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-19,0);ctx.lineTo(17,0);ctx.lineTo(22,48);ctx.lineTo(15,91);ctx.lineTo(-17,91);ctx.lineTo(-23,48);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#17477d';ctx.beginPath();ctx.moveTo(-17,13);ctx.lineTo(17,13);ctx.lineTo(14,39);ctx.lineTo(-14,39);ctx.closePath();ctx.fill();ctx.fillStyle='#0b1c3a';ctx.beginPath();ctx.moveTo(-21,84);ctx.lineTo(19,84);ctx.lineTo(28,111);ctx.lineTo(-25,111);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(140,220,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,22);ctx.lineTo(8,36);ctx.lineTo(3,60);ctx.stroke();ctx.restore();}
-    // 双臂持刀：左右肩甲下方各持一把蓝色长刀。
-    for(var arm=-1;arm<=1;arm+=2){ctx.save();ctx.translate(arm*91,-91);ctx.rotate(arm*(0.18+(walking?stride*0.004:0)));ctx.fillStyle='#123a70';ctx.strokeStyle='#63c4ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-17,-8);ctx.lineTo(19,-12);ctx.lineTo(29,38);ctx.lineTo(17,67);ctx.lineTo(-17,61);ctx.lineTo(-28,25);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#1a518c';ctx.fillRect(-12,24,25,30);ctx.save();ctx.translate(arm*6,52);ctx.rotate(arm*0.12);ctx.fillStyle='#17253c';ctx.fillRect(-7,-3,14,22);ctx.strokeStyle='#d8eaff';ctx.lineWidth=2;ctx.strokeRect(-7,-3,14,22);ctx.fillStyle='#a9dfff';ctx.beginPath();ctx.moveTo(-5,18);ctx.lineTo(5,18);ctx.lineTo(10,174);ctx.lineTo(0,204);ctx.lineTo(-10,174);ctx.closePath();ctx.fill();ctx.strokeStyle='#effaff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,24);ctx.lineTo(0,188);ctx.stroke();ctx.restore();ctx.restore();}
+    // v3.9.5：实体下半身包含髋甲、膝甲、胫甲和分趾战靴，双腿交替迈步。
+    var walking=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05;
+    var stride=walking?Math.sin(animTime*10.5)*19:Math.sin(animTime*2.2)*1.8;
+    ctx.fillStyle='#061a39';ctx.strokeStyle='#55baff';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(-58,48);ctx.lineTo(-35,65);ctx.lineTo(0,72);ctx.lineTo(35,65);ctx.lineTo(58,48);ctx.lineTo(49,92);ctx.lineTo(0,108);ctx.lineTo(-49,92);ctx.closePath();ctx.fill();ctx.stroke();
+    for(var leg=-1;leg<=1;leg+=2){
+      ctx.save();ctx.translate(leg*43,83);ctx.rotate(leg*stride*0.014);
+      ctx.fillStyle='#0a2853';ctx.strokeStyle='#63c5ff';ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(-23,-17);ctx.lineTo(22,-17);ctx.lineTo(26,35);ctx.lineTo(18,66);ctx.lineTo(-18,66);ctx.lineTo(-27,35);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#1b4d84';ctx.beginPath();ctx.moveTo(-18,-5);ctx.lineTo(18,-5);ctx.lineTo(14,25);ctx.lineTo(-14,25);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#123e74';ctx.strokeStyle='#8bdcff';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(-22,43);ctx.lineTo(-10,33);ctx.lineTo(10,33);ctx.lineTo(23,43);ctx.lineTo(17,61);ctx.lineTo(0,69);ctx.lineTo(-17,61);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#071c3e';ctx.strokeStyle='#4ca9ee';ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(-18,63);ctx.lineTo(18,63);ctx.lineTo(22,120);ctx.lineTo(14,151);ctx.lineTo(-15,151);ctx.lineTo(-23,120);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#1a4b83';ctx.beginPath();ctx.moveTo(-13,75);ctx.lineTo(13,75);ctx.lineTo(11,111);ctx.lineTo(-11,111);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(151,224,255,.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-9,79);ctx.lineTo(8,100);ctx.lineTo(-4,132);ctx.stroke();
+      ctx.fillStyle='#061630';ctx.strokeStyle='#69c8ff';ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(-19,143);ctx.lineTo(15,143);ctx.lineTo(31,162);ctx.lineTo(36,181);ctx.lineTo(22,190);ctx.lineTo(-29,185);ctx.lineTo(-34,169);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#1a4d85';ctx.beginPath();ctx.moveTo(-22,164);ctx.lineTo(24,164);ctx.lineTo(30,177);ctx.lineTo(-26,176);ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
     // 底部能量收束
     ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(100,195,255,'+(0.45+0.35*pulse)+')';ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(0,65,65+8*pulse,18,0,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+  }
+
+
+  // v3.9.5：双臂和双长刀作为前景独立绘制，确保两把刀不会被斑本体遮住。
+  function drawMadaraSusanooForeground(ctx,g){
+    var p=g.player,walking=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05;
+    var stride=walking?Math.sin(animTime*10.5)*0.10:Math.sin(animTime*2)*0.015;
+    ctx.save();ctx.translate(p.x,p.y-8);
+    for(var side=-1;side<=1;side+=2){
+      ctx.save();ctx.scale(side,1);ctx.translate(78,-78);ctx.rotate(0.10+stride);ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.strokeStyle='#061936';ctx.lineWidth=39;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(35,47);ctx.lineTo(54,91);ctx.stroke();
+      ctx.strokeStyle='#2778bd';ctx.lineWidth=27;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(35,47);ctx.lineTo(54,91);ctx.stroke();
+      ctx.strokeStyle='#8bdcff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(5,4);ctx.lineTo(38,51);ctx.lineTo(58,91);ctx.stroke();
+      ctx.fillStyle='#0c2e60';ctx.strokeStyle='#70caff';ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(18,34);ctx.lineTo(52,42);ctx.lineTo(76,79);ctx.lineTo(67,109);ctx.lineTo(38,113);ctx.lineTo(20,82);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#10294a';ctx.strokeStyle='#b8e9ff';ctx.lineWidth=3;ctx.fillRect(43,80,29,36);ctx.strokeRect(43,80,29,36);
+      ctx.save();ctx.translate(58,107);ctx.rotate(-0.06+stride*0.65);
+      ctx.fillStyle='#16253d';ctx.fillRect(-8,-8,16,35);ctx.strokeStyle='#d6efff';ctx.lineWidth=2;ctx.strokeRect(-8,-8,16,35);
+      ctx.strokeStyle='#e8f7ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,20);ctx.lineTo(15,20);ctx.stroke();
+      var bladeGrad=ctx.createLinearGradient(-16,25,16,244);
+      bladeGrad.addColorStop(0,'#effbff');bladeGrad.addColorStop(.22,'#8edcff');bladeGrad.addColorStop(.58,'#2d8bd1');bladeGrad.addColorStop(1,'#092e68');
+      ctx.fillStyle=bladeGrad;ctx.strokeStyle='#d5f5ff';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(-11,24);ctx.lineTo(11,24);ctx.lineTo(24,205);ctx.lineTo(0,244);ctx.lineTo(-24,205);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.88)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,29);ctx.lineTo(0,220);ctx.stroke();
+      ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(92,195,255,.8)';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(0,35);ctx.lineTo(0,215);ctx.stroke();
+      ctx.restore();ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 半身须佐抬臂砸地：先抬拳蓄势，再向下重击并制造地面裂纹。
+  function drawMadaraHalfSlamEffect(ctx,ef,prog){
+    var slam=Math.max(0,Math.min(1,(prog-0.56)/0.44));
+    var fistX=116+slam*22,fistY=-225+slam*225;
+    ctx.save();ctx.translate(ef.x,ef.y);
+    ctx.globalCompositeOperation='lighter';
+    var aura=ctx.createRadialGradient(0,-92,12,0,-92,225);aura.addColorStop(0,'rgba(55,160,255,.28)');aura.addColorStop(1,'rgba(35,105,220,0)');
+    ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(0,-82,190,220,0,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#071b3f';ctx.strokeStyle='#53b9ff';ctx.lineWidth=8;
+    ctx.beginPath();ctx.moveTo(-102,-90);ctx.lineTo(-126,-160);ctx.lineTo(-86,-210);ctx.lineTo(-36,-230);ctx.lineTo(0,-217);ctx.lineTo(36,-230);ctx.lineTo(86,-210);ctx.lineTo(126,-160);ctx.lineTo(102,-90);ctx.lineTo(72,-28);ctx.lineTo(0,2);ctx.lineTo(-72,-28);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#07172f';ctx.strokeStyle='#83d9ff';ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(-50,-205);ctx.lineTo(-72,-258);ctx.lineTo(-34,-244);ctx.lineTo(-15,-285);ctx.lineTo(0,-254);ctx.lineTo(15,-285);ctx.lineTo(34,-244);ctx.lineTo(72,-258);ctx.lineTo(50,-205);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#174a82';ctx.beginPath();ctx.moveTo(-39,-218);ctx.lineTo(-24,-246);ctx.lineTo(0,-253);ctx.lineTo(24,-246);ctx.lineTo(39,-218);ctx.lineTo(28,-176);ctx.lineTo(0,-160);ctx.lineTo(-28,-176);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#c4f1ff';ctx.shadowColor='#6bcaff';ctx.shadowBlur=14;ctx.fillRect(-28,-214,17,7);ctx.fillRect(11,-214,17,7);ctx.shadowBlur=0;
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle='#061630';ctx.lineWidth=38;ctx.beginPath();ctx.moveTo(-91,-164);ctx.lineTo(-148,-104);ctx.lineTo(-158,-40);ctx.stroke();
+    ctx.strokeStyle='#267abd';ctx.lineWidth=25;ctx.beginPath();ctx.moveTo(-91,-164);ctx.lineTo(-148,-104);ctx.lineTo(-158,-40);ctx.stroke();
+    ctx.strokeStyle='#061630';ctx.lineWidth=43;ctx.beginPath();ctx.moveTo(86,-166);ctx.lineTo(116,-190+slam*145);ctx.lineTo(fistX,fistY);ctx.stroke();
+    ctx.strokeStyle='#2c85ca';ctx.lineWidth=29;ctx.beginPath();ctx.moveTo(86,-166);ctx.lineTo(116,-190+slam*145);ctx.lineTo(fistX,fistY);ctx.stroke();
+    ctx.strokeStyle='#a6e7ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(92,-171);ctx.lineTo(119,-190+slam*145);ctx.lineTo(fistX,fistY-5);ctx.stroke();
+    ctx.save();ctx.translate(fistX,fistY);ctx.rotate(slam*.65);
+    ctx.fillStyle='#103f78';ctx.strokeStyle='#9adfff';ctx.lineWidth=6;
+    ctx.beginPath();ctx.moveTo(-30,-25);ctx.lineTo(20,-34);ctx.lineTo(48,-8);ctx.lineTo(43,31);ctx.lineTo(8,48);ctx.lineTo(-34,22);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#c5f0ff';ctx.fillRect(-16,-2,37,7);ctx.restore();
+    if(slam>0.12){ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(139,220,255,'+(0.9-slam*.35)+')';ctx.lineWidth=9;
+      for(var crack=0;crack<8;crack++){var a=crack*Math.PI/4;ctx.beginPath();ctx.moveTo(fistX,fistY+18);ctx.lineTo(fistX+Math.cos(a)*75*(.35+slam),fistY+18+Math.sin(a)*52*(.35+slam));ctx.stroke();}
+      ctx.strokeStyle='rgba(230,250,255,'+(0.75-slam*.3)+')';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(fistX,fistY+18,110+slam*100,28+slam*30,0,0,Math.PI*2);ctx.stroke();}
+    ctx.restore();
+  }
+
+  // 天碍震星：超大蓝白陨石从视野上方穿过火焰尾迹坠落。
+  function drawMadaraMeteorEffect(ctx,ef,prog){
+    var mx=ef.x+Math.sin(prog*4)*26,my=ef.y-960*(ef.t/ef.ttl),rot=prog*2.8;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+    var trail=ctx.createLinearGradient(mx,my-330,mx,my+30);trail.addColorStop(0,'rgba(35,100,255,0)');trail.addColorStop(.45,'rgba(65,160,255,.28)');trail.addColorStop(1,'rgba(220,248,255,.98)');
+    ctx.strokeStyle=trail;ctx.lineWidth=105;ctx.beginPath();ctx.moveTo(mx,my-300);ctx.quadraticCurveTo(mx-65,my-150,mx,my+35);ctx.stroke();
+    for(var fire=0;fire<7;fire++){var fx=mx+Math.sin(animTime*12+fire*2.2)*32,fy=my-250+fire*38;ctx.strokeStyle='rgba(95,185,255,'+(0.78-fire*.07)+')';ctx.lineWidth=12-fire*.8;ctx.beginPath();ctx.moveTo(fx,fy-42);ctx.lineTo(fx+Math.sin(fire+animTime*8)*18,fy+24);ctx.stroke();}
+    ctx.restore();
+    ctx.save();ctx.translate(mx,my);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';
+    var rock=ctx.createRadialGradient(-48,-60,8,0,0,174);rock.addColorStop(0,'#d8e5ee');rock.addColorStop(.22,'#8498ad');rock.addColorStop(.68,'#3a526d');rock.addColorStop(1,'#101d36');
+    ctx.fillStyle=rock;ctx.strokeStyle='#c9edff';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-120,-35);ctx.lineTo(-94,-137);ctx.lineTo(-15,-174);ctx.lineTo(86,-139);ctx.lineTo(155,-56);ctx.lineTo(126,66);ctx.lineTo(49,143);ctx.lineTo(-70,129);ctx.lineTo(-151,54);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(9,23,48,.55)';for(var crater=0;crater<4;crater++){ctx.beginPath();ctx.ellipse(-55+crater*39,-44+(crater%2)*62,22,15,.4*crater,0,Math.PI*2);ctx.fill();}
+    ctx.globalCompositeOperation='lighter';ctx.shadowColor='#75caff';ctx.shadowBlur=34;ctx.strokeStyle='rgba(190,235,255,.95)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-56,-96);ctx.lineTo(-12,-25);ctx.lineTo(-27,34);ctx.lineTo(48,99);ctx.stroke();ctx.shadowBlur=0;ctx.restore();
+  }
+
+  // 双面须佐短暂现身，双重面甲和举臂托举陨石。
+  function drawMadaraDoubleSusanooEffect(ctx,ef,prog){
+    var fade=Math.min(1,prog*5+.25)*Math.min(1,(1-prog)*5+.25);
+    ctx.save();ctx.translate(ef.x,ef.y-12);ctx.globalAlpha=fade;ctx.globalCompositeOperation='lighter';
+    var aura=ctx.createRadialGradient(0,-110,10,0,-110,310);aura.addColorStop(0,'rgba(85,185,255,.32)');aura.addColorStop(1,'rgba(20,65,160,0)');
+    ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(0,-120,270,300,0,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#071b3e';ctx.strokeStyle='#67c7ff';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-155,-58);ctx.lineTo(-188,-175);ctx.lineTo(-126,-265);ctx.lineTo(-44,-300);ctx.lineTo(0,-272);ctx.lineTo(44,-300);ctx.lineTo(126,-265);ctx.lineTo(188,-175);ctx.lineTo(155,-58);ctx.lineTo(90,63);ctx.lineTo(0,104);ctx.lineTo(-90,63);ctx.closePath();ctx.fill();ctx.stroke();
+    for(var face=-1;face<=1;face+=2){ctx.save();ctx.translate(face*61,-215);ctx.scale(face,1);ctx.fillStyle='#123c70';ctx.strokeStyle='#a0e5ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-51,-23);ctx.lineTo(-70,-71);ctx.lineTo(-34,-61);ctx.lineTo(-15,-103);ctx.lineTo(0,-73);ctx.lineTo(15,-103);ctx.lineTo(34,-61);ctx.lineTo(70,-71);ctx.lineTo(51,-23);ctx.lineTo(34,28);ctx.lineTo(0,52);ctx.lineTo(-34,28);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#e4fbff';ctx.fillRect(-30,-18,18,7);ctx.fillRect(12,-18,18,7);ctx.restore();}
+    ctx.lineCap='round';ctx.strokeStyle='#082550';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(-145,-115);ctx.lineTo(-225,-230);ctx.moveTo(145,-115);ctx.lineTo(225,-230);ctx.stroke();
+    ctx.strokeStyle='#69c6ff';ctx.lineWidth=27;ctx.beginPath();ctx.moveTo(-145,-115);ctx.lineTo(-225,-230);ctx.moveTo(145,-115);ctx.lineTo(225,-230);ctx.stroke();
+    ctx.fillStyle='#174b83';ctx.strokeStyle='#b0eaff';ctx.lineWidth=4;for(var hand=-1;hand<=1;hand+=2){ctx.beginPath();ctx.arc(hand*225,-230,29,0,Math.PI*2);ctx.fill();ctx.stroke();}
     ctx.restore();
   }
 
@@ -1088,6 +1194,7 @@
       // 使用有四向朝向和跑步摆臂/摆腿的独立人物模型，不再旋转平面立绘。
       drawHeroModel(ctx, heroId, p.x, p.y, !!moving, g.input ? g.input.x : 0, g.input ? g.input.y : 0);
     }
+    if(g.hero==='madara'&&g.madaraSusanooT>0)drawMadaraSusanooForeground(ctx,g);
 
     // v3.7.3：鸣人「影分身之术」的分身（半透明鸣人形象，只有普攻，敌人优先锁定它们）。
     if (g.hero === 'naruto' && g.shadowClones && g.shadowClones.length) {
@@ -1170,13 +1277,13 @@
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * 0.75, 0, Math.PI * 2); ctx.stroke();
       } else if(ef.type==='madara_scythe'){var sx=ef.dx||1,sy=ef.dy||0,snx=-sy,sny=sx;ctx.save();ctx.lineCap='round';ctx.strokeStyle=hexA('#b9c3cc',1-prog);ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(ef.x+sx*22-snx*30,ef.y+sy*22-sny*30);ctx.quadraticCurveTo(ef.x+sx*95+snx*55,ef.y+sy*95+sny*55,ef.x+sx*120+snx*8,ef.y+sy*120+sny*8);ctx.stroke();ctx.restore();
-      } else if(ef.type==='madara_blade_fan'){ctx.save();ctx.translate(ef.x,ef.y);ctx.rotate(Math.atan2(ef.dy,ef.dx));ctx.fillStyle='rgba(65,169,255,'+(0.22*(1-prog))+')';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,205,-1.95,1.95);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(160,225,255,'+(0.9*(1-prog))+')';ctx.lineWidth=12;ctx.beginPath();ctx.arc(0,0,178,-1.95,1.95);ctx.stroke();ctx.restore();
+      } else if(ef.type==='madara_blade_fan'){ctx.save();ctx.translate(ef.x,ef.y);ctx.rotate(Math.atan2(ef.dy,ef.dx));ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(65,169,255,'+(0.24*(1-prog))+')';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,220,-1.9,1.9);ctx.closePath();ctx.fill();for(var bladeSwing=-1;bladeSwing<=1;bladeSwing+=2){ctx.strokeStyle='rgba(185,235,255,'+(0.95*(1-prog))+')';ctx.lineWidth=17;ctx.beginPath();ctx.arc(bladeSwing*24,0,188,-1.82+bladeSwing*.18,1.82+bladeSwing*.18);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,'+(0.9*(1-prog))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(bladeSwing*24,0,188,-1.82+bladeSwing*.18,1.82+bladeSwing*.18);ctx.stroke();}ctx.restore();
       } else if(ef.type==='madara_double_burst'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(80,185,255,'+(0.95*(1-prog))+')';ctx.lineWidth=12*(1-prog)+2;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*(0.25+0.75*prog),0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(210,245,255,'+(0.75*(1-prog))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*(0.15+0.7*prog),0,Math.PI*2);ctx.stroke();ctx.restore();
       } else if(ef.type==='madara_ground_crack'){var crp=Math.max(0,Math.min(1,ef.t/ef.ttl)),cnx=-ef.dy,cny=ef.dx;ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(35,45,58,'+(0.95*crp)+')';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(ef.x,ef.y);ctx.lineTo(ef.x+ef.dx*ef.len,ef.y+ef.dy*ef.len);ctx.stroke();ctx.strokeStyle='rgba(110,190,255,'+(0.85*crp)+')';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ef.x+cnx*ef.halfWidth,ef.y+cny*ef.halfWidth);ctx.lineTo(ef.x+ef.dx*ef.len+cnx*ef.halfWidth*0.35,ef.y+ef.dy*ef.len+cny*ef.halfWidth*0.35);ctx.moveTo(ef.x-cnx*ef.halfWidth,ef.y-cny*ef.halfWidth);ctx.lineTo(ef.x+ef.dx*ef.len-cnx*ef.halfWidth*0.35,ef.y+ef.dy*ef.len-cny*ef.halfWidth*0.35);ctx.stroke();ctx.restore();
       } else if(ef.type==='madara_susanoo_slash'){var snx=-ef.dy,sny=ef.dx;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(105,195,255,'+(0.95*(1-prog))+')';ctx.lineWidth=ef.halfWidth*1.2;ctx.beginPath();ctx.moveTo(ef.x,ef.y);ctx.lineTo(ef.x+ef.dx*ef.len,ef.y+ef.dy*ef.len);ctx.stroke();ctx.strokeStyle='rgba(235,250,255,'+(0.95*(1-prog))+')';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(ef.x,ef.y);ctx.lineTo(ef.x+ef.dx*ef.len,ef.y+ef.dy*ef.len);ctx.stroke();ctx.restore();
-      } else if(ef.type==='madara_meteor'){var mr=ef.t/ef.ttl,mx=ef.x,my=ef.y-680*mr;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(110,190,255,'+(0.9*(1-prog))+')';ctx.lineWidth=38;ctx.beginPath();ctx.moveTo(mx-20,my-120);ctx.lineTo(mx+12,my+130);ctx.stroke();var mg=ctx.createRadialGradient(mx,my,8,mx,my,132);mg.addColorStop(0,'rgba(255,255,255,1)');mg.addColorStop(0.3,'rgba(155,210,255,0.95)');mg.addColorStop(1,'rgba(35,90,180,0)');ctx.fillStyle=mg;ctx.beginPath();ctx.arc(mx,my,132,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(70,85,110,0.98)';ctx.beginPath();ctx.moveTo(mx-76,my-30);ctx.lineTo(mx-45,my-115);ctx.lineTo(mx+38,my-145);ctx.lineTo(mx+96,my-65);ctx.lineTo(mx+72,my+48);ctx.lineTo(mx-28,my+62);ctx.closePath();ctx.fill();ctx.restore();
-      } else if(ef.type==='madara_half_slam'){var hp=1-ef.t/ef.ttl;ctx.save();ctx.translate(ef.x,ef.y);ctx.fillStyle='rgba(20,92,170,0.22)';ctx.beginPath();ctx.ellipse(0,-65,112,150,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0b2e63';ctx.strokeStyle='#75caff';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-82,-152);ctx.lineTo(-112,-110);ctx.lineTo(-96,-35);ctx.lineTo(-68,30);ctx.lineTo(0,58);ctx.lineTo(68,30);ctx.lineTo(96,-35);ctx.lineTo(112,-110);ctx.lineTo(82,-152);ctx.lineTo(0,-190);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#164b86';ctx.beginPath();ctx.moveTo(-34,-152);ctx.lineTo(0,-174);ctx.lineTo(34,-152);ctx.lineTo(30,-96);ctx.lineTo(0,-75);ctx.lineTo(-30,-96);ctx.closePath();ctx.fill();ctx.fillStyle='#b7eaff';ctx.fillRect(-23,-130,15,7);ctx.fillRect(8,-130,15,7);ctx.strokeStyle='#83d8ff';ctx.lineWidth=19;ctx.beginPath();ctx.moveTo(82,-95);ctx.lineTo(120,-48+hp*85);ctx.stroke();ctx.fillStyle='#1b5794';ctx.strokeStyle='#8cdbff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(103,-58+hp*85);ctx.lineTo(148,-45+hp*85);ctx.lineTo(145,-8+hp*85);ctx.lineTo(105,2+hp*85);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-      } else if(ef.type==='madara_half_impact'||ef.type==='madara_meteor_impact'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(125,210,255,'+(1-prog)+')';ctx.lineWidth=ef.type==='madara_meteor_impact'?28:14;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*(0.18+0.82*prog),0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(235,250,255,'+(0.85*(1-prog))+')';ctx.lineWidth=5;for(var spi=0;spi<12;spi++){var sa=spi*Math.PI/6;ctx.beginPath();ctx.moveTo(ef.x+Math.cos(sa)*ef.r*0.2,ef.y+Math.sin(sa)*ef.r*0.2);ctx.lineTo(ef.x+Math.cos(sa)*ef.r*(0.65+0.35*prog),ef.y+Math.sin(sa)*ef.r*(0.65+0.35*prog));ctx.stroke();}ctx.restore();
+      } else if(ef.type==='madara_double_susanoo_ult'){drawMadaraDoubleSusanooEffect(ctx,ef,prog);
+      } else if(ef.type==='madara_meteor'){drawMadaraMeteorEffect(ctx,ef,prog);      } else if(ef.type==='madara_half_slam'){var hp=1-ef.t/ef.ttl;ctx.save();ctx.translate(ef.x,ef.y);ctx.fillStyle='rgba(20,92,170,0.22)';ctx.beginPath();ctx.ellipse(0,-65,112,150,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0b2e63';ctx.strokeStyle='#75caff';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-82,-152);ctx.lineTo(-112,-110);ctx.lineTo(-96,-35);ctx.lineTo(-68,30);ctx.lineTo(0,58);ctx.lineTo(68,30);ctx.lineTo(96,-35);ctx.lineTo(112,-110);ctx.lineTo(82,-152);ctx.lineTo(0,-190);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#164b86';ctx.beginPath();ctx.moveTo(-34,-152);ctx.lineTo(0,-174);ctx.lineTo(34,-152);ctx.lineTo(30,-96);ctx.lineTo(0,-75);ctx.lineTo(-30,-96);ctx.closePath();ctx.fill();ctx.fillStyle='#b7eaff';ctx.fillRect(-23,-130,15,7);ctx.fillRect(8,-130,15,7);ctx.strokeStyle='#83d8ff';ctx.lineWidth=19;ctx.beginPath();ctx.moveTo(82,-95);ctx.lineTo(120,-48+hp*85);ctx.stroke();ctx.fillStyle='#1b5794';ctx.strokeStyle='#8cdbff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(103,-58+hp*85);ctx.lineTo(148,-45+hp*85);ctx.lineTo(145,-8+hp*85);ctx.lineTo(105,2+hp*85);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+      } else if(ef.type==='madara_half_slam'){drawMadaraHalfSlamEffect(ctx,ef,prog);      } else if(ef.type==='madara_half_impact'||ef.type==='madara_meteor_impact'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(125,210,255,'+(1-prog)+')';ctx.lineWidth=ef.type==='madara_meteor_impact'?28:14;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*(0.18+0.82*prog),0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(235,250,255,'+(0.85*(1-prog))+')';ctx.lineWidth=5;for(var spi=0;spi<12;spi++){var sa=spi*Math.PI/6;ctx.beginPath();ctx.moveTo(ef.x+Math.cos(sa)*ef.r*0.2,ef.y+Math.sin(sa)*ef.r*0.2);ctx.lineTo(ef.x+Math.cos(sa)*ef.r*(0.65+0.35*prog),ef.y+Math.sin(sa)*ef.r*(0.65+0.35*prog));ctx.stroke();}ctx.restore();
       } else if(ef.type==='madara_susanoo_on'||ef.type==='madara_rebirth'){ctx.save();ctx.strokeStyle='rgba(85,185,255,'+(0.9*(1-prog))+')';ctx.lineWidth=9*(1-prog)+2;for(var rr2=0;rr2<3;rr2++){ctx.beginPath();ctx.arc(ef.x,ef.y,40+rr2*30+prog*90,0,Math.PI*2);ctx.stroke();}ctx.restore();
       } else if (ef.type === 'susanoo') {
         // 须佐能乎：暗红色巨臂横扫

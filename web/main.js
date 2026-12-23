@@ -22,7 +22,7 @@
   var ultAim = { active: false, id: null, cx: 0, cy: 0, dx: 0, dy: 0 };
   // 佐助小技能「火遁·豪火球」拖动瞄准状态（世界坐标）
   var miniAim = { active: false, id: null, cx: 0, cy: 0, dx: 0, dy: 0 };
-  var madaraUltPress={active:false,id:null,started:0};
+  var madaraUltPress={active:false,id:null,started:0,fired:false};
   var attackHeld = false, skillHeld = false;  // 已废弃：攻击/奥义改为自动，保留变量避免其它引用报错
   var lastT = 0;
 
@@ -191,7 +191,7 @@
       return;
     }
     // 斑奥义：短按天碍震星，长按 0.5 秒完全体须佐。
-    if(state.g&&state.g.hero==='madara'&&R.hitCircle(p,R.ATTACK_BTN,R.ATTACK_BTN.r+8)){if(state.g.skillCd<=0&&state.g.mode==='play'){madaraUltPress.active=true;madaraUltPress.id=e.pointerId;madaraUltPress.started=Date.now();}return;}
+    if(state.g&&state.g.hero==='madara'&&R.hitCircle(p,R.ATTACK_BTN,R.ATTACK_BTN.r+8)){if(state.g.skillCd<=0&&state.g.mode==='play'){madaraUltPress.active=true;madaraUltPress.id=e.pointerId;madaraUltPress.started=Date.now();madaraUltPress.fired=false;}return;}
     // 其余角色奥义。
     if (state.g && R.hitCircle(p, R.ATTACK_BTN, R.ATTACK_BTN.r + 8)) {
       if (C.isDragSkill(state.g.hero)) {
@@ -237,7 +237,7 @@
   }
 
   function onPointerUp(e) {
-    if(madaraUltPress.active&&e.pointerId===madaraUltPress.id){var held=Date.now()-madaraUltPress.started;if(state.g&&state.g.hero==='madara'&&state.g.mode==='play'&&!state.g.choosing&&state.g.skillCd<=0){if(held>=500)C.activateMadaraSusanoo(state.g);else C.playerSkill(state.g);}madaraUltPress.active=false;madaraUltPress.id=null;return;}
+    if(madaraUltPress.active&&e.pointerId===madaraUltPress.id){var held=Date.now()-madaraUltPress.started;if(state.g&&state.g.hero==='madara'&&state.g.mode==='play'&&!state.g.choosing&&state.g.skillCd<=0&&!madaraUltPress.fired){if(held>=500){C.activateMadaraSusanoo(state.g);}else{C.playerSkill(state.g);}}madaraUltPress.active=false;madaraUltPress.id=null;madaraUltPress.fired=false;return;}
     if (miniAim.active && e.pointerId === miniAim.id) {
       var mup = worldFromEvent(e);
       var mdx = mup.x - miniAim.cx, mdy = mup.y - miniAim.cy;
@@ -273,7 +273,7 @@
     }
   }
   function onPointerCancel(e) {
-    if(madaraUltPress.active&&e.pointerId===madaraUltPress.id){madaraUltPress.active=false;madaraUltPress.id=null;return;}
+    if(madaraUltPress.active&&e.pointerId===madaraUltPress.id){madaraUltPress.active=false;madaraUltPress.id=null;madaraUltPress.fired=false;return;}
     if (miniAim.active && e.pointerId === miniAim.id) { clearMiniAim(); return; }
     if (ultAim.active && e.pointerId === ultAim.id) { clearUltAim(); return; }
     if (sakuraAim.active && e.pointerId === sakuraAim.id) { clearSakuraAim(); return; }
@@ -285,6 +285,7 @@
     keys = {};
     joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
     clearAllAims();
+    madaraUltPress.active = false; madaraUltPress.id = null; madaraUltPress.fired = false;
     attackHeld = false; skillHeld = false;
   }
   window.addEventListener('blur', releaseInputs);
@@ -351,6 +352,12 @@
       g.joy = joy.active
         ? { active: true, x: joy.cx, y: joy.cy, dx: joy.dx, dy: joy.dy }
         : { active: false, x: R.JOY_CENTER.x, y: R.JOY_CENTER.y, dx: 0, dy: 0 };
+      // 斑奥义长按达到 0.5 秒立即变身，不依赖松手事件，兼容 Android WebView 指针取消。
+      if (madaraUltPress.active && !madaraUltPress.fired && Date.now() - madaraUltPress.started >= 500 &&
+          g.hero === 'madara' && g.mode === 'play' && !g.choosing && g.skillCd <= 0) {
+        madaraUltPress.fired = true;
+        C.activateMadaraSusanoo(g);
+      }
       // 卡牌选择界面打开时，冻结世界；键盘 1/2/3 也可选
       if (g.choosing) {
         if (sakuraAim.active || ultAim.active) clearAllAims();

@@ -35,6 +35,46 @@ jobs:
           echo "GRADLE_HOME=/opt/gradle-8.7" >> $GITHUB_ENV
           echo "/opt/gradle-8.7/bin" >> $GITHUB_PATH
 
+      - name: Validate game scripts and Madara skills
+        run: |
+          node --check web/core.js
+          node --check web/render.js
+          node --check web/main.js
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const C = require('./web/core.js');
+          const mini = C.createGame('madara');
+          mini.input = {x: 1, y: 0};
+          const startX = mini.player.x;
+          assert.equal(C.castMadaraMini(mini), true);
+          assert.equal(mini.madaraMiniLock, 1.0);
+          assert.ok(mini.effects.some(e => e.type === 'madara_half_slam'));
+          for (let i = 0; i < 12; i++) { mini.input = {x: 1, y: 0}; C.update(mini, 0.05); }
+          assert.equal(mini.player.x, startX, 'Madara must stay locked during the slam');
+          for (let i = 0; i < 12; i++) { mini.input = {x: 1, y: 0}; C.update(mini, 0.05); }
+          assert.ok(mini.player.x > startX, 'movement must resume after the slam');
+          const ult = C.createGame('madara');
+          assert.equal(C.playerSkill(ult), true);
+          assert.ok(ult.madaraMeteor && ult.madaraMeteor.t > 1.4);
+          assert.ok(ult.effects.some(e => e.type === 'madara_double_susanoo_ult'));
+          assert.ok(ult.effects.some(e => e.type === 'madara_meteor'));
+          for (let i = 0; i < 15; i++) C.update(ult, 0.05);
+          assert.ok(ult.madaraMeteor, 'meteor must stay airborne before impact');
+          for (let i = 0; i < 20; i++) C.update(ult, 0.05);
+          assert.equal(ult.madaraMeteor, null, 'meteor must finish its fall');
+          assert.ok(ult.effects.some(e => e.type === 'madara_meteor_impact'));
+          const full = C.createGame('madara');
+          assert.equal(C.activateMadaraSusanoo(full), true);
+          assert.equal(full.madaraSusanooT, 10);
+          assert.equal(C.isPlayerInvulnerable(full), true);
+          assert.equal(C.playerAttack(full), true);
+          assert.ok(full.effects.some(e => e.type === 'madara_blade_fan'));
+          assert.equal(C.castMadaraMini(full), true);
+          assert.ok(full.effects.some(e => e.type === 'madara_ground_crack'));
+          assert.ok(full.effects.some(e => e.type === 'madara_susanoo_slash'));
+          console.log('Madara 3.9.5 behavior checks passed');
+          NODE
+
       - name: Prepare web assets
         run: |
           mkdir -p android/app/src/main/assets
@@ -73,7 +113,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v3.9.4-apk
+          name: 忍界生存战版本整合-v3.9.5-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -91,7 +131,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v3.9.4.apk"
+          path = "releases/naruto-v3.9.5.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -104,7 +144,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v3.9.4 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v3.9.5 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
