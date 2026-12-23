@@ -222,6 +222,7 @@
       mode: 'play',
       time: 0,
       player: { x: CONFIG.W / 2, y: 700, hp: CONFIG.HP_MAX, maxHp: CONFIG.HP_MAX },
+      facingX: 1, facingY: 0,
       enemies: [],
       minions: [],
       effects: [],
@@ -281,7 +282,7 @@
       shadowClones: [],                             // 鸣人影分身
       cloneId: 1,
       playerAtkStyle: '',
-      madaraSusanooT: 0, madaraAttackAnim: 0, madaraMiniCd: 0, madaraMiniLock: 0, madaraMiniImpact: 0, madaraRebornUsed: false, madaraFacingX: 1, madaraFacingY: 0, madaraMeteor: null
+      madaraSusanooT: 0, madaraAttackAnim: 0, madaraNormalAttackAnim: 0, madaraMiniCd: 0, madaraMiniLock: 0, madaraMiniImpact: 0, madaraRebornUsed: false, madaraFacingX: 1, madaraFacingY: 0, madaraMeteor: null
     };
     refreshDerived(g);
     return g;
@@ -729,14 +730,14 @@
     if (g.hero === 'madara') {
       var full=g.madaraSusanooT>0;
       g.attackCd=full?1.5:(g.attackCdMax||CONFIG.ATTACK_CD);
-      if(full)g.madaraAttackAnim=0.58;
+      if(full)g.madaraAttackAnim=0.72;else g.madaraNormalAttackAnim=0.62;
       var hasMove=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05,mdx=hasMove?g.input.x:0,mdy=hasMove?g.input.y:0;
       if(!hasMove){var nearest=null,nd=1e12;for(var aimI=0;aimI<g.enemies.length;aimI++){var aimE=g.enemies[aimI];if(!isEnemyTargetable(aimE))continue;var aimD=dist(aimE,g.player);if(aimD<nd){nd=aimD;nearest=aimE;}}if(nearest){mdx=nearest.x-g.player.x;mdy=nearest.y-g.player.y;}else{mdx=g.madaraFacingX||1;mdy=g.madaraFacingY||0;}}
-      var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;var ma=Math.atan2(mdy,mdx),mr=full?285:(g.attackRange||CONFIG.ATTACK_RANGE),hits=[];
-      for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius)continue;hits.push({i:mi,d:dd});}
+      var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;var ma=Math.atan2(mdy,mdx),mr=full?285:270,hits=[];
+      for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius)continue;if(!full&&((vx*mdx+vy*mdy)/(dd||1))<-0.35)continue;hits.push({i:mi,d:dd});}
       hits.sort(function(a,b){return a.d-b.d;});
-      if(full){g.effects.push({type:'madara_blade_fan',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.58,ttl:0.58});for(var mf=hits.length-1;mf>=0;mf--)damageEnemy(g,hits[mf].i,999999,true);}
-      else{var near=hits.length?g.enemies[hits[0].i]:null;g.effects.push({type:'madara_scythe',x:g.player.x,y:g.player.y,tx:near?near.x:g.player.x+mdx*80,ty:near?near.y:g.player.y+mdy*80,dx:mdx,dy:mdy,t:0.28,ttl:0.28});if(near)damageEnemy(g,hits[0].i,(g.attackDmg||30)*1.35);}
+      if(full){g.effects.push({type:'madara_blade_fan',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.72,ttl:0.72});for(var mf=hits.length-1;mf>=0;mf--)damageEnemy(g,hits[mf].i,999999,true);}
+      else{g.effects.push({type:'madara_arm_sweep',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.62,ttl:0.62});for(var mn=hits.length-1;mn>=0;mn--)damageEnemy(g,hits[mn].i,(g.attackDmg||30)*1.6);}
       return true;
     }
     if (g.hero === 'sakura') return sakuraAttackNow(g);
@@ -1731,6 +1732,7 @@
     g.madaraMiniCd = Math.max(0, (g.madaraMiniCd || 0) - dt);
     if (g.madaraSusanooT > 0) g.madaraSusanooT = Math.max(0, g.madaraSusanooT - dt);
     g.madaraAttackAnim = Math.max(0, (g.madaraAttackAnim || 0) - dt);
+    g.madaraNormalAttackAnim = Math.max(0, (g.madaraNormalAttackAnim || 0) - dt);
     g.skillFlash = Math.max(0, g.skillFlash - dt);
     g.hitFlash = Math.max(0, g.hitFlash - dt);
     g.screenShake = Math.max(0, (g.screenShake || 0) - dt);
@@ -1788,6 +1790,8 @@
     var move = g.input || { x: 0, y: 0 };
     var len = Math.sqrt(move.x * move.x + move.y * move.y);
     if (len > 0.01) {
+      g.facingX = move.x; g.facingY = move.y;
+      if (g.hero === 'madara') { g.madaraFacingX = move.x; g.madaraFacingY = move.y; }
       var k = len > 1 ? 1 / len : 1;
       var spd = CONFIG.PLAYER_SPEED * (g.moveMult || 1);
       p.x += move.x * k * spd * dt;
@@ -1804,7 +1808,7 @@
   function updateAutoAttack(g, dt) {
     if (g.hero === 'sakura') return;   // 春野樱改由蓄力/苦无/拳逻辑处理
     if (g.attackCd > 0) return;
-    var range = g.hero==='madara'&&g.madaraSusanooT>0?285:g.attackRange;
+    var range = g.hero==='madara'?(g.madaraSusanooT>0?285:270):g.attackRange;
     var has = false;
     for (var i = 0; i < g.enemies.length; i++) {
       if (!isEnemyTargetable(g.enemies[i])) continue;

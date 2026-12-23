@@ -99,6 +99,29 @@ jobs:
           console.log('Madara 3.9.6 behavior checks passed');
           NODE
 
+      - name: Validate Madara v3.9.7
+        run: |
+          node --check web/core.js
+          node --check web/render.js
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const C = require('./web/core.js');
+          const mini = C.createGame('madara');
+          assert.equal(C.castMadaraMini(mini), true);
+          assert.ok(mini.effects.some(e => e.type === 'madara_half_slam'));
+          const g = C.createGame('madara');
+          g.enemies = [{id:991,x:g.player.x+100,y:g.player.y,radius:12,hp:40,maxHp:40,speed:0,kind:'test',color:'#fff'}];
+          assert.equal(C.playerAttack(g), true);
+          assert.ok(g.madaraNormalAttackAnim > 0);
+          assert.ok(g.effects.some(e => e.type === 'madara_arm_sweep'));
+          assert.equal(g.enemies.length, 0);
+          const full = C.createGame('madara');
+          assert.equal(C.activateMadaraSusanoo(full), true);
+          assert.equal(C.playerAttack(full), true);
+          assert.ok(full.madaraAttackAnim > 0);
+          console.log('Madara v3.9.7 checks passed');
+          NODE
+
       - name: Prepare web assets
         run: |
           mkdir -p android/app/src/main/assets
@@ -137,7 +160,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v3.9.6-apk
+          name: 忍界生存战版本整合-v3.9.7-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -155,7 +178,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v3.9.6.apk"
+          path = "releases/naruto-v3.9.7.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -168,7 +191,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v3.9.6 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v3.9.7 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
