@@ -47,7 +47,7 @@ jobs:
           assert.equal(C.isPlayerInvulnerable(half), true);
           const meteor = C.createGame('madara');
           assert.equal(C.playerSkill(meteor), true);
-          assert.equal(meteor.madaraMeteor.t, 5.4);
+          assert.equal(meteor.madaraMeteor.t, 8.0);
           const full = C.createGame('madara');
           assert.equal(C.activateMadaraSusanoo(full), true);
           full.enemies = [{id:999,x:full.player.x+80,y:full.player.y,radius:12,hp:500,maxHp:500,speed:0,kind:'test',color:'#fff'}];
