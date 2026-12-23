@@ -185,6 +185,50 @@
     return true;
   }
 
+  // 角色模型：四向朝向 + 连续跑步动作，不再旋转整张平面立绘。
+  function drawHeroModel(ctx, heroId, x, y, moving, dx, dy) {
+    var styles={
+      naruto:{suit:'#e87522',dark:'#26364a',hair:'#f2c33d',skin:'#f0c39d',band:'#33485c'},
+      sasuke:{suit:'#303b50',dark:'#171e2b',hair:'#24212b',skin:'#efc29e',band:'#566276'},
+      sakura:{suit:'#d94e78',dark:'#30465b',hair:'#ed91ad',skin:'#f2c6a4',band:'#8b405e'},
+      hashirama:{suit:'#426c55',dark:'#273d32',hair:'#342b25',skin:'#dba77f',band:'#665344'},
+      madara:{suit:'#593b42',dark:'#25232b',hair:'#29212a',skin:'#e0ad8d',band:'#713e45'}
+    };
+    var s=styles[heroId]||styles.naruto, dir=0;
+    if(Math.abs(dx)+Math.abs(dy)>0.05) dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
+    var side=dir===1||dir===3, back=dir===0;
+    var phase=animTime*13, swing=moving?Math.sin(phase):0, bounce=moving?Math.abs(Math.sin(phase))*2.2:0;
+    var bodyW=side?13:18, headY=-15;
+    ctx.save();ctx.translate(x,y-bounce);
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,20,14,5,0,0,Math.PI*2);ctx.fill();
+    function limb(x1,y1,x2,y2,x3,y3,color,width){
+      ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.stroke();
+    }
+    var la=swing*7,lb=-swing*7,aa=-swing*6,ab=swing*6;
+    limb(-6,7,-7+la,14,-9+la,20,s.dark,5.5);
+    limb(6,7,7+lb,14,9+lb,20,s.dark,5.5);
+    ctx.fillStyle='#242a32';ctx.beginPath();ctx.ellipse(-9+la,20,5,2.5,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(9+lb,20,5,2.5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=s.suit;ctx.beginPath();ctx.moveTo(-bodyW/2,-8);ctx.lineTo(bodyW/2,-8);ctx.lineTo(bodyW/2,9);ctx.lineTo(-bodyW/2,9);ctx.closePath();ctx.fill();
+    ctx.fillStyle=s.dark;ctx.fillRect(-bodyW/2,5,bodyW,3);
+    limb(-bodyW/2+1,-5,-bodyW/2-3,aa,-bodyW/2-5,8+aa,s.suit,5);
+    limb(bodyW/2-1,-5,bodyW/2+3,ab,bodyW/2+5,8+ab,s.suit,5);
+    ctx.fillStyle=s.skin;ctx.beginPath();ctx.ellipse(0,headY,side?7:8,9,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=s.hair;ctx.beginPath();
+    if(heroId==='naruto'){ctx.moveTo(-8,-19);ctx.lineTo(-10,-28);ctx.lineTo(-4,-24);ctx.lineTo(0,-31);ctx.lineTo(4,-24);ctx.lineTo(10,-28);ctx.lineTo(8,-17);}
+    else if(heroId==='sasuke'){ctx.moveTo(-8,-20);ctx.lineTo(-7,-29);ctx.lineTo(0,-25);ctx.lineTo(7,-30);ctx.lineTo(8,-18);}
+    else if(heroId==='sakura'){ctx.moveTo(-8,-19);ctx.lineTo(-7,-27);ctx.lineTo(0,-25);ctx.lineTo(8,-27);ctx.lineTo(8,-18);}
+    else{ctx.moveTo(-9,-18);ctx.lineTo(-8,-28);ctx.lineTo(-3,-25);ctx.lineTo(0,-31);ctx.lineTo(5,-25);ctx.lineTo(9,-28);ctx.lineTo(9,-17);}
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle=s.band;ctx.fillRect(-7,-20,14,3);ctx.fillStyle='#c5cbd0';ctx.fillRect(-2,-20,4,2);
+    if(!back){ctx.fillStyle='#25252a';ctx.fillRect(side?1:-5,-15,2,1.8);if(!side)ctx.fillRect(3,-15,2,1.8);}
+    if(heroId==='naruto'&&!back){ctx.strokeStyle='#b85a43';ctx.lineWidth=1;for(var q=-1;q<=1;q++){ctx.beginPath();ctx.moveTo(q*4-1,-12);ctx.lineTo(q*4+1,-10);ctx.stroke();}}
+    if(heroId==='sakura'){ctx.fillStyle='#d94e78';ctx.fillRect(-2,-7,4,2);}
+    if(heroId==='madara'){ctx.fillStyle='#713e45';ctx.fillRect(-bodyW/2,0,bodyW,2);}
+    ctx.restore();
+  }
+
   // 镜头可见区域左上角（世界坐标）
   // 屏幕震动偏移（世界坐标单位）：奥义演出期走“三下震屏”节奏；
   // 其它时候沿用原来的单次衰减震屏。
@@ -738,12 +782,8 @@
       var path = sp.idle;
       var hop = 0;
       if (moving) { path = sp.run[Math.floor(animTime * 10) % 4]; hop = Math.abs(Math.sin(animTime * 15)) * 2; }
-      // 优先显示与局外角色选择卡完全相同的立绘；立绘未加载时保留原精灵动画兜底。
-      if (!drawHeroPortrait(ctx, heroId, p.x, p.y, !!moving, g.input ? g.input.x : 0, g.input ? g.input.y : 0)) {
-        if (!drawSprite(ctx, path, p.x, p.y - hop, 26)) {
-          drawNinja(ctx, p.x, p.y, 24, h.color, '', { hair: h.color });
-        }
-      }
+      // 使用有四向朝向和跑步摆臂/摆腿的独立人物模型，不再旋转平面立绘。
+      drawHeroModel(ctx, heroId, p.x, p.y, !!moving, g.input ? g.input.x : 0, g.input ? g.input.y : 0);
     }
 
     // v3.7.3：鸣人「影分身之术」的分身（半透明鸣人形象，只有普攻，敌人优先锁定它们）。
