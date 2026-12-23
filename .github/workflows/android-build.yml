@@ -125,13 +125,18 @@ jobs:
           directed.enemies=[{id:1,x:directed.player.x+120,y:directed.player.y,radius:10,hp:500,maxHp:500,speed:0,kind:'test',color:'#fff'},{id:2,x:directed.player.x-120,y:directed.player.y,radius:10,hp:500,maxHp:500,speed:0,kind:'test',color:'#fff'}];
           assert.equal(C.playerAttack(directed),true); assert.equal(directed.enemies.length,1,'full Susanoo attacks only toward facing direction');
           const speed=C.createGame('madara'); C.activateMadaraSusanoo(speed); speed.input={x:1,y:0}; const sx=speed.player.x; C.update(speed,0.1); assert.ok(speed.player.x-sx<8,'full Susanoo speed is halved');
-          console.log('Madara v4.0.1 checks passed');
+          console.log('Madara v4.0.2 checks passed');
           NODE
 
       - name: Validate Madara v4.0.1
         run: |
           node --check web/core.js
           node --check web/render.js
+          const render = require('node:fs').readFileSync('web/render.js','utf8');
+          assertRender = (s) => { if (!render.includes(s)) throw new Error('Missing renderer feature: '+s); };
+          assertRender('function drawMadaraOtherView');
+          assertRender('function drawMadaraFourWayArms');
+          assertRender('左手向右横斩，右手向左横斩');
           node <<'NODE'
           const assert = require('node:assert/strict');
           const C = require('./web/core.js');
@@ -147,7 +152,7 @@ jobs:
           console.log('Madara v4.0.1 checks passed');
           NODE
 
-      - name: Validate Madara v4.0.1 targeting and mirrored slashes
+      - name: Validate Madara v4.0.2 directional Susanoo rendering
         run: |
           node --check web/core.js
           node --check web/render.js
