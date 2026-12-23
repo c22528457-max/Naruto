@@ -281,7 +281,7 @@
       shadowClones: [],                             // 鸣人影分身
       cloneId: 1,
       playerAtkStyle: '',
-      madaraSusanooT: 0, madaraMiniCd: 0, madaraRebornUsed: false, madaraFacingX: 1, madaraFacingY: 0, madaraMeteor: null
+      madaraSusanooT: 0, madaraMiniCd: 0, madaraMiniLock: 0, madaraMiniImpact: 0, madaraRebornUsed: false, madaraFacingX: 1, madaraFacingY: 0, madaraMeteor: null
     };
     refreshDerived(g);
     return g;
@@ -1064,7 +1064,7 @@
     var dmg = g.skillDamage || h.skillDamage;
     g.skillCd = g.skillCdMax || h.skillCd;
     g.skillFlash = 0.35;
-    if(g.hero==='madara'){g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraMeteor={x:g.player.x,y:g.player.y,t:0,ttl:1.55};g.effects.push({type:'madara_meteor',x:g.player.x,y:g.player.y,t:0,ttl:1.55});for(var mm=g.enemies.length-1;mm>=0;mm--)damageEnemy(g,mm,999999,true);for(var mn=g.minions.length-1;mn>=0;mn--)g.minions.splice(mn,1);triggerScreenShake(g,0.85,1.3);setBanner(g,'天碍震星！',2,'skill');return true;}
+    if(g.hero==='madara'){g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraMeteor={x:g.player.x,y:g.player.y,t:1.45,ttl:1.45,hit:false};g.effects.push({type:'madara_meteor',x:g.player.x,y:g.player.y,t:1.45,ttl:1.45});triggerScreenShake(g,1.15,1.3);setBanner(g,'天碍震星！陨石坠落！',2,'skill');return true;}
 
     if (g.hero === 'naruto') {
       // 鸣人奥义：大螺旋丸 —— 沿拖动方向飞到落点，落地后原地旋转、变大 50%，再爆炸
@@ -1177,14 +1177,31 @@
       return true;
     }
     var radius=245*(g.skillRadMult||1);
-    g.effects.push({type:'madara_double_burst',x:g.player.x,y:g.player.y,r:radius,t:0.62,ttl:0.62});
-    for(var a=g.enemies.length-1;a>=0;a--)if(dist(g.enemies[a],g.player)<=radius+g.enemies[a].radius)damageEnemy(g,a,(g.skillDamage||260)*0.72);
-    for(var b=g.minions.length-1;b>=0;b--)if(dist(g.minions[b],g.player)<=radius)g.minions.splice(b,1);
-    setBanner(g,'双面须佐能乎！',1.2,'skill');return true;
+    g.madaraMiniLock=0.82;g.madaraMiniImpact=0.48;
+    g.effects.push({type:'madara_half_slam',x:g.player.x,y:g.player.y,t:0.82,ttl:0.82,r:radius});
+    setBanner(g,'半身须佐·重拳砸地！',1.2,'skill');return true;
+  }
+  function updateMadaraMini(g,dt){
+    if(!g||g.hero!=='madara'||g.madaraMiniImpact<=0)return;
+    g.madaraMiniImpact=Math.max(0,g.madaraMiniImpact-dt);
+    if(g.madaraMiniImpact===0){var radius=245*(g.skillRadMult||1);
+      for(var a=g.enemies.length-1;a>=0;a--)if(dist(g.enemies[a],g.player)<=radius+g.enemies[a].radius)damageEnemy(g,a,(g.skillDamage||260)*0.72);
+      for(var b=g.minions.length-1;b>=0;b--)if(dist(g.minions[b],g.player)<=radius)g.minions.splice(b,1);
+      g.effects.push({type:'madara_half_impact',x:g.player.x,y:g.player.y,r:radius,t:0.55,ttl:0.55});triggerScreenShake(g,0.38,1.0);
+    }
+  }
+  function updateMadaraMeteor(g,dt){
+    if(!g||g.hero!=='madara'||!g.madaraMeteor)return;
+    var m=g.madaraMeteor;m.t=Math.max(0,m.t-dt);
+    if(m.t<=0&&!m.hit){m.hit=true;
+      for(var i=g.enemies.length-1;i>=0;i--)damageEnemy(g,i,999999,true);
+      for(var j=g.minions.length-1;j>=0;j--)g.minions.splice(j,1);
+      g.effects.push({type:'madara_meteor_impact',x:m.x,y:m.y,r:1800*(g.skillRadMult||1),t:0.85,ttl:0.85});triggerScreenShake(g,0.95,1.45);g.madaraMeteor=null;
+    }
   }
   function activateMadaraSusanoo(g){
     if(!g||g.hero!=='madara'||g.mode!=='play'||g.choosing||g.skillCd>0)return false;
-    g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraSusanooT=CONFIG.MADARA_SUSANOO_DURATION;
+    g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraSusanooT=CONFIG.MADARA_SUSANOO_DURATION;g.madaraMiniLock=0;g.madaraMiniImpact=0;
     g.effects.push({type:'madara_susanoo_on',x:g.player.x,y:g.player.y,t:0,ttl:0.9});setBanner(g,'完全体须佐能乎！无敌 10 秒',2,'skill');triggerScreenShake(g,0.45,0.9);return true;
   }
 
@@ -1723,6 +1740,9 @@
 
     updatePlayer(g, dt);
     if (g.mode !== 'play') return;
+    updateMadaraMini(g, dt);
+    updateMadaraMeteor(g, dt);
+    if (g.mode !== 'play') return;
     updateAutoAttack(g, dt);
     if (g.mode !== 'play') return;
     updateProjectiles(g, dt);
@@ -1756,6 +1776,10 @@
       updateSakuraDash(g, dt);
       if (g.mode !== 'play') return;
       return;   // 冲刺期间不做普通移动/蓄力/奥义
+    }
+    if (g.hero === 'madara' && g.madaraMiniLock > 0) {
+      g.madaraMiniLock = Math.max(0, g.madaraMiniLock - dt);
+      return; // 半身须佐抬臂砸地期间玩家完全定身
     }
     var move = g.input || { x: 0, y: 0 };
     var len = Math.sqrt(move.x * move.x + move.y * move.y);
