@@ -1134,9 +1134,9 @@
 
   // 天碍震星：超大蓝白陨石从视野上方穿过火焰尾迹坠落。
   function drawMadaraMeteorEffect(ctx,ef,prog){
-    var mx=ef.x+Math.sin(prog*2.4)*12;
+    var mx=ef.x; // 陨石始终从斑的正上方垂直落下，不横向漂移。
     var my=ef.startY+(ef.targetY-ef.startY)*prog;
-    var scale=6.25,rot=Math.sin(prog*1.7)*0.035;
+    var scale=7.6,rot=Math.sin(prog*1.7)*0.018;
     // 大气层冲击波：多层压缩气环、超长等离子尾焰和蓝白色破空流线。
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
     var trail=ctx.createLinearGradient(mx,my-2050,mx,my+650);
@@ -1155,7 +1155,7 @@
       ctx.beginPath();ctx.ellipse(mx,my-1450+ring*150,rr,rr*.24,0,0,Math.PI*2);ctx.stroke();
     }
     ctx.restore();
-    // 巨石直径约 2,000 世界单位，远大于可视屏幕；只会从画面上沿露出下方约三分之一。
+    // 巨石直径约 2,900 世界单位；落点时中心仍在玩家上方 1,180，屏幕内只露出下方约三分之一，底缘正好撞上须佐。
     ctx.save();ctx.translate(mx,my);ctx.scale(scale,scale);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';
     var rock=ctx.createRadialGradient(-55,-85,12,0,0,190);
     rock.addColorStop(0,'#e6edf3');rock.addColorStop(.16,'#a8b8c8');rock.addColorStop(.48,'#60758e');rock.addColorStop(.78,'#293c58');rock.addColorStop(1,'#0b1428');
@@ -1369,7 +1369,7 @@
       } else if(ef.type==='madara_double_susanoo_ult'){drawMadaraDoubleSusanooEffect(ctx,ef,prog);
       } else if(ef.type==='madara_meteor'){drawMadaraMeteorEffect(ctx,ef,prog);
       } else if(ef.type==='madara_half_slam'){drawMadaraHalfSlamEffect(ctx,ef,prog);
-      } else if(ef.type==='madara_half_slam'){drawMadaraHalfSlamEffect(ctx,ef,prog);      } else if(ef.type==='madara_half_impact'||ef.type==='madara_meteor_impact'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(125,210,255,'+(1-prog)+')';ctx.lineWidth=ef.type==='madara_meteor_impact'?28:14;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*(0.18+0.82*prog),0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(235,250,255,'+(0.85*(1-prog))+')';ctx.lineWidth=5;for(var spi=0;spi<12;spi++){var sa=spi*Math.PI/6;ctx.beginPath();ctx.moveTo(ef.x+Math.cos(sa)*ef.r*0.2,ef.y+Math.sin(sa)*ef.r*0.2);ctx.lineTo(ef.x+Math.cos(sa)*ef.r*(0.65+0.35*prog),ef.y+Math.sin(sa)*ef.r*(0.65+0.35*prog));ctx.stroke();}ctx.restore();
+      } else if(ef.type==='madara_half_slam'){drawMadaraHalfSlamEffect(ctx,ef,prog);      } else if(ef.type==='madara_half_impact'||ef.type==='madara_meteor_impact'){ctx.save();ctx.globalCompositeOperation='lighter';var blastR=ef.r*(0.18+0.82*prog);if(ef.type==='madara_meteor_impact'){var bloom=ctx.createRadialGradient(ef.x,ef.y,8,ef.x,ef.y,blastR);bloom.addColorStop(0,'rgba(255,255,255,'+(0.98*(1-prog*.35))+')');bloom.addColorStop(.16,'rgba(255,250,225,'+(0.88*(1-prog))+')');bloom.addColorStop(.42,'rgba(255,170,82,'+(0.52*(1-prog))+')');bloom.addColorStop(1,'rgba(80,170,255,0)');ctx.fillStyle=bloom;ctx.beginPath();ctx.arc(ef.x,ef.y,blastR,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,245,'+(0.98*(1-prog))+')';ctx.lineWidth=52*(1-prog)+8;ctx.beginPath();ctx.arc(ef.x,ef.y,blastR*.72,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(110,205,255,'+(0.92*(1-prog))+')';ctx.lineWidth=28*(1-prog)+5;ctx.beginPath();ctx.arc(ef.x,ef.y,blastR,0,Math.PI*2);ctx.stroke();}else{ctx.strokeStyle='rgba(125,210,255,'+(1-prog)+')';ctx.lineWidth=14;ctx.beginPath();ctx.arc(ef.x,ef.y,blastR,0,Math.PI*2);ctx.stroke();}ctx.strokeStyle='rgba(235,250,255,'+(0.85*(1-prog))+')';ctx.lineWidth=5;for(var spi=0;spi<16;spi++){var sa=spi*Math.PI/8;ctx.beginPath();ctx.moveTo(ef.x+Math.cos(sa)*ef.r*0.16,ef.y+Math.sin(sa)*ef.r*0.16);ctx.lineTo(ef.x+Math.cos(sa)*ef.r*(0.65+0.35*prog),ef.y+Math.sin(sa)*ef.r*(0.65+0.35*prog));ctx.stroke();}ctx.restore();
       } else if(ef.type==='madara_susanoo_on'||ef.type==='madara_rebirth'){ctx.save();ctx.strokeStyle='rgba(85,185,255,'+(0.9*(1-prog))+')';ctx.lineWidth=9*(1-prog)+2;for(var rr2=0;rr2<3;rr2++){ctx.beginPath();ctx.arc(ef.x,ef.y,40+rr2*30+prog*90,0,Math.PI*2);ctx.stroke();}ctx.restore();
       } else if (ef.type === 'susanoo') {
         // 须佐能乎：暗红色巨臂横扫
@@ -1574,8 +1574,8 @@
     }
     // 天碍震星撞击后的核爆式强光：先纯白过曝，再缓慢回落到暖白。
     if (g.hero === 'madara' && g.madaraMeteorFlash > 0) {
-      var blast = Math.min(1, g.madaraMeteorFlash / 0.72);
-      var blastAlpha = Math.min(0.98, blast * blast * 1.08);
+      var blast = Math.min(1, g.madaraMeteorFlash / 2.6);
+      var blastAlpha = Math.min(0.995, Math.pow(blast, 0.58) * 1.08);
       ctx.fillStyle = 'rgba(255,255,255,' + blastAlpha.toFixed(3) + ')';
       ctx.fillRect(0, CFG.HUD_H, W, H - CFG.HUD_H);
     }
