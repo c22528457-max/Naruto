@@ -40,6 +40,7 @@ iOS 应用必须用苹果开发者证书签名，请在 Mac 上按 `ios/README.m
 | --- | --- |
 | [releases/忍界生存战-v3.7.2.apk](releases/忍界生存战-v3.7.2.apk) | v3.7.2 安卓安装包（8.07 MB） |
 | [releases/忍界生存战-v3.7.3-godot.zip](releases/忍界生存战-v3.7.3-godot.zip) | v3.7.3 完整 Godot 4 工程（ZIP，7.26 MB）：解压后用 Godot 4.3+ 导入 `忍界生存战-v3.7.3-godot/project.godot` 运行 |
+| [releases/naruto-v3.7.3-debug.apk](releases/naruto-v3.7.3-debug.apk) | v3.7.3 安卓安装包（8.1 MB），**GitHub Actions 自动构建**（debug 签名） |
 
 v3.7.3 Godot 版改动：佐助/小樱奥义全屏背景+三下震屏、樱花跃无敌、佐助火遁·豪火球、鸣人影分身之术（升级加数量与继承属性、敌人优先锁定分身）。
 
