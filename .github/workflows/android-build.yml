@@ -73,7 +73,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v3.9.2-apk
+          name: 忍界生存战版本整合-v3.9.3-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -86,11 +86,12 @@ jobs:
           set -e
           APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)
           test -n "$APK"
+          export APK_PATH="$APK"
           python3 - <<'PY'
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v3.9.2.apk"
+          path = "releases/naruto-v3.9.3.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -101,9 +102,9 @@ jobs:
           except urllib.error.HTTPError as exc:
               if exc.code != 404:
                   raise
-          with open(os.environ.get("APK_PATH", "android/app/build/outputs/apk/debug/app-debug.apk"), "rb") as apk:
+          with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v3.9.2 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v3.9.3 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")

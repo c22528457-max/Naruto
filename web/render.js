@@ -905,13 +905,89 @@
 
   /* ---------------- 战斗画面 ---------------- */
 
+  // v3.9.3：斑的完全体须佐能乎，按用户参考图重做为实体铠甲武神。
+  // 采用深蓝实体装甲、尖角头盔、紫红眼、发光裂纹与厚重肩甲，不再使用空心线框。
   function drawMadaraSusanoo(ctx,g){
-    var p=g.player,pulse=0.5+0.5*Math.sin(animTime*8);ctx.save();ctx.translate(p.x,p.y);
-    var aura=ctx.createRadialGradient(0,0,20,0,0,150);aura.addColorStop(0,'rgba(55,158,255,0.04)');aura.addColorStop(0.72,'rgba(55,158,255,0.18)');aura.addColorStop(1,'rgba(35,105,220,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,150,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(90,190,255,'+(0.72+0.2*pulse)+')';ctx.lineWidth=8;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(-18,-30);ctx.lineTo(-55,-76);ctx.lineTo(-84,-55);ctx.lineTo(-78,4);ctx.moveTo(18,-30);ctx.lineTo(55,-76);ctx.lineTo(84,-55);ctx.lineTo(78,4);ctx.moveTo(-32,-18);ctx.lineTo(-24,42);ctx.lineTo(0,58);ctx.lineTo(24,42);ctx.lineTo(32,-18);ctx.stroke();
-    ctx.fillStyle='rgba(35,105,190,0.30)';ctx.beginPath();ctx.moveTo(-35,-35);ctx.lineTo(0,-58);ctx.lineTo(35,-35);ctx.lineTo(28,42);ctx.lineTo(0,56);ctx.lineTo(-28,42);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='rgba(155,224,255,0.95)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-18,-42);ctx.lineTo(0,-65);ctx.lineTo(18,-42);ctx.moveTo(-28,-12);ctx.lineTo(0,8);ctx.lineTo(28,-12);ctx.stroke();
-    for(var sd=-1;sd<=1;sd+=2){ctx.save();ctx.translate(sd*75,-18);ctx.rotate(sd*0.48);ctx.strokeStyle='rgba(105,202,255,0.95)';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sd*8,104);ctx.stroke();ctx.strokeStyle='rgba(220,248,255,0.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(sd*8,104);ctx.stroke();ctx.restore();}ctx.restore();
+    var p=g.player, pulse=0.5+0.5*Math.sin(animTime*7.5), flick=0.7+0.3*Math.sin(animTime*17);
+    ctx.save();
+    ctx.translate(p.x,p.y-14);
+    ctx.globalCompositeOperation='source-over';
+    // 背后的电弧与能量晕
+    var aura=ctx.createRadialGradient(0,-52,18,0,-52,178);
+    aura.addColorStop(0,'rgba(50,145,255,0.06)');
+    aura.addColorStop(0.55,'rgba(35,115,235,0.24)');
+    aura.addColorStop(1,'rgba(15,55,150,0)');
+    ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(0,-52,178,190,0,0,Math.PI*2);ctx.fill();
+    ctx.globalCompositeOperation='lighter';
+    for(var arc=0;arc<7;arc++){
+      var ax=Math.sin(animTime*2.1+arc*2.4)*132, ay=-125+arc*39;
+      ctx.strokeStyle='rgba(80,185,255,'+(0.24+0.34*flick)+')';ctx.lineWidth=2.2;
+      ctx.beginPath();ctx.moveTo(ax,ay-34);ctx.lineTo(ax+Math.sin(arc*8+animTime*5)*18,ay-10);ctx.lineTo(ax-10,ay+8);ctx.lineTo(ax+8,ay+25);ctx.stroke();
+    }
+    ctx.globalCompositeOperation='source-over';
+    // 后方巨大的肩甲与胸腔外轮廓
+    ctx.fillStyle='#071a3d';ctx.strokeStyle='#3e9df2';ctx.lineWidth=5;ctx.lineJoin='round';
+    ctx.beginPath();
+    ctx.moveTo(-30,-157);ctx.lineTo(-76,-174);ctx.lineTo(-119,-148);ctx.lineTo(-151,-105);
+    ctx.lineTo(-139,-50);ctx.lineTo(-115,12);ctx.lineTo(-91,55);ctx.lineTo(-55,77);
+    ctx.lineTo(0,91);ctx.lineTo(55,77);ctx.lineTo(91,55);ctx.lineTo(115,12);
+    ctx.lineTo(139,-50);ctx.lineTo(151,-105);ctx.lineTo(119,-148);ctx.lineTo(76,-174);
+    ctx.lineTo(30,-157);ctx.closePath();ctx.fill();ctx.stroke();
+    // 肩部厚重分层装甲
+    for(var side=-1;side<=1;side+=2){
+      ctx.save();ctx.scale(side,1);
+      ctx.fillStyle='#102e60';ctx.strokeStyle='#5bbaff';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(27,-135);ctx.lineTo(72,-167);ctx.lineTo(119,-146);ctx.lineTo(151,-105);ctx.lineTo(133,-67);ctx.lineTo(93,-78);ctx.lineTo(65,-112);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#1d4d86';ctx.beginPath();ctx.moveTo(69,-126);ctx.lineTo(117,-133);ctx.lineTo(137,-101);ctx.lineTo(111,-91);ctx.lineTo(83,-99);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(140,220,255,.95)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(77,-142);ctx.lineTo(111,-115);ctx.lineTo(130,-105);ctx.stroke();
+      // 外侧尖锐肩刺
+      ctx.fillStyle='#0a2049';ctx.beginPath();ctx.moveTo(104,-142);ctx.lineTo(151,-178);ctx.lineTo(140,-122);ctx.lineTo(124,-105);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.restore();
+    }
+    // 胸甲主体与分层腹甲
+    ctx.fillStyle='#0b2550';ctx.strokeStyle='#4caeff';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(-73,-93);ctx.lineTo(-48,-125);ctx.lineTo(0,-139);ctx.lineTo(48,-125);ctx.lineTo(73,-93);ctx.lineTo(61,-4);ctx.lineTo(40,55);ctx.lineTo(0,77);ctx.lineTo(-40,55);ctx.lineTo(-61,-4);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#17447a';ctx.beginPath();ctx.moveTo(-52,-83);ctx.lineTo(0,-111);ctx.lineTo(52,-83);ctx.lineTo(41,-25);ctx.lineTo(0,-10);ctx.lineTo(-41,-25);ctx.closePath();ctx.fill();
+    for(var plate=0;plate<3;plate++){
+      var py=4+plate*19, pw=48-plate*7;
+      ctx.fillStyle=plate%2?'#123663':'#1a4c83';ctx.strokeStyle='#4a9fe7';ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(-pw,py);ctx.lineTo(0,py+10);ctx.lineTo(pw,py);ctx.lineTo(pw-7,py+18);ctx.lineTo(0,py+26);ctx.lineTo(-pw+7,py+18);ctx.closePath();ctx.fill();ctx.stroke();
+    }
+    // 头盔与两侧高耸角冠
+    ctx.fillStyle='#061936';ctx.strokeStyle='#66c4ff';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(-58,-137);ctx.lineTo(-76,-184);ctx.lineTo(-48,-173);ctx.lineTo(-31,-214);ctx.lineTo(-10,-179);ctx.lineTo(0,-194);ctx.lineTo(10,-179);ctx.lineTo(31,-214);ctx.lineTo(48,-173);ctx.lineTo(76,-184);ctx.lineTo(58,-137);ctx.lineTo(44,-113);ctx.lineTo(0,-99);ctx.lineTo(-44,-113);ctx.closePath();ctx.fill();ctx.stroke();
+    // 面甲：额心宝石、眉骨、鼻梁与下颌形成实体武神面孔
+    ctx.fillStyle='#123d72';ctx.strokeStyle='#8ad8ff';ctx.lineWidth=2.8;
+    ctx.beginPath();ctx.moveTo(-43,-143);ctx.lineTo(-27,-163);ctx.lineTo(0,-170);ctx.lineTo(27,-163);ctx.lineTo(43,-143);ctx.lineTo(34,-111);ctx.lineTo(20,-91);ctx.lineTo(0,-82);ctx.lineTo(-20,-91);ctx.lineTo(-34,-111);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#8fe5ff';ctx.beginPath();ctx.moveTo(-11,-156);ctx.lineTo(0,-166);ctx.lineTo(11,-156);ctx.lineTo(0,-143);ctx.closePath();ctx.fill();
+    // 凶狠眉骨
+    ctx.fillStyle='#06152f';ctx.beginPath();ctx.moveTo(-38,-139);ctx.lineTo(-9,-130);ctx.lineTo(-3,-119);ctx.lineTo(-32,-124);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(38,-139);ctx.lineTo(9,-130);ctx.lineTo(3,-119);ctx.lineTo(32,-124);ctx.closePath();ctx.fill();
+    // 紫红发光眼睛
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.shadowColor='#ff3de0';ctx.shadowBlur=18+12*pulse;ctx.fillStyle='#ff4be3';
+    ctx.beginPath();ctx.moveTo(-31,-132);ctx.lineTo(-8,-125);ctx.lineTo(-17,-116);ctx.lineTo(-34,-121);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(31,-132);ctx.lineTo(8,-125);ctx.lineTo(17,-116);ctx.lineTo(34,-121);ctx.closePath();ctx.fill();
+    ctx.restore();
+    // 鼻梁、獠牙式口部与下颌刻线
+    ctx.strokeStyle='#8bdcff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-122);ctx.lineTo(-7,-105);ctx.lineTo(0,-99);ctx.lineTo(7,-105);ctx.stroke();
+    ctx.fillStyle='#06162f';ctx.beginPath();ctx.moveTo(-20,-105);ctx.lineTo(0,-96);ctx.lineTo(20,-105);ctx.lineTo(13,-91);ctx.lineTo(0,-86);ctx.lineTo(-13,-91);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(130,220,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-24,-111);ctx.lineTo(-18,-98);ctx.lineTo(-8,-91);ctx.moveTo(24,-111);ctx.lineTo(18,-98);ctx.lineTo(8,-91);ctx.stroke();
+    // 蓝白能量裂纹沿额甲、胸甲向外扩散
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(125,220,255,'+(0.65+0.3*pulse)+')';ctx.lineWidth=2.4;
+    var cracks=[[-5,-142,-18,-107],[-18,-107,-32,-83],[7,-139,22,-106],[22,-106,38,-82],[-48,-72,-30,-44],[-30,-44,-38,-13],[48,-72,30,-44],[30,-44,38,-13],[-24,10,-8,35],[24,10,8,35]];
+    for(var ci=0;ci<cracks.length;ci++){ctx.beginPath();ctx.moveTo(cracks[ci][0],cracks[ci][1]);ctx.lineTo(cracks[ci][2],cracks[ci][3]);ctx.stroke();}
+    ctx.restore();
+    // 斑本体在巨型须佐胸前，强化“须佐包覆斑”的层次
+    ctx.fillStyle='#090d18';ctx.beginPath();ctx.ellipse(0,28,17,29,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#8d2d3b';ctx.beginPath();ctx.moveTo(-20,5);ctx.lineTo(-27,17);ctx.lineTo(-21,51);ctx.lineTo(0,61);ctx.lineTo(21,51);ctx.lineTo(27,17);ctx.lineTo(20,5);ctx.closePath();ctx.fill();ctx.strokeStyle='#d49b69';ctx.lineWidth=1.8;ctx.stroke();
+    ctx.fillStyle='#080a12';ctx.beginPath();ctx.ellipse(0,-2,10,13,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#080a12';ctx.beginPath();ctx.moveTo(-11,-8);ctx.quadraticCurveTo(-18,-28,-7,-36);ctx.quadraticCurveTo(0,-42,9,-32);ctx.quadraticCurveTo(17,-20,10,-8);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#a92f48';ctx.fillRect(-8,13,16,5);
+    // 底部能量收束
+    ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(100,195,255,'+(0.45+0.35*pulse)+')';ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(0,65,65+8*pulse,18,0,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
   }
 
   function drawPlay(ctx, g) {
