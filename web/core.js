@@ -728,7 +728,8 @@
     if (g.attackCd > 0 || g.mode !== 'play' || g.choosing) return false;
     if (g.hero === 'madara') {
       g.attackCd=g.attackCdMax||CONFIG.ATTACK_CD;
-      var mdx=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.x:(g.madaraFacingX||1),mdy=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.y:(g.madaraFacingY||0);
+      var hasMove=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05,mdx=hasMove?g.input.x:0,mdy=hasMove?g.input.y:0;
+      if(!hasMove){var nearest=null,nd=1e12;for(var aimI=0;aimI<g.enemies.length;aimI++){var aimE=g.enemies[aimI];if(!isEnemyTargetable(aimE))continue;var aimD=dist(aimE,g.player);if(aimD<nd){nd=aimD;nearest=aimE;}}if(nearest){mdx=nearest.x-g.player.x;mdy=nearest.y-g.player.y;}else{mdx=g.madaraFacingX||1;mdy=g.madaraFacingY||0;}}
       var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;var ma=Math.atan2(mdy,mdx),full=g.madaraSusanooT>0,mr=full?205:(g.attackRange||CONFIG.ATTACK_RANGE),hits=[];
       for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius)continue;if(full){var da=Math.atan2(vy,vx)-ma;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>Math.PI*0.62)continue;}hits.push({i:mi,d:dd});}
       hits.sort(function(a,b){return a.d-b.d;});
