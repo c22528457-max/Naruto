@@ -128,16 +128,17 @@ jobs:
           console.log('Madara v4.0.4 checks passed');
           NODE
 
-      - name: Validate Madara v4.0.4 renderer and targeting
+      - name: Validate Madara v4.0.5 renderer and targeting
         run: |
           node --check web/core.js
           node --check web/render.js
           node <<'NODE'
           const assert = require('node:assert/strict');
           const render = require('node:fs').readFileSync('web/render.js','utf8');
-          for (const feature of ['function drawMadaraOtherView','function drawMadaraFourWayArms','左手向右横斩，右手向左横斩','调用方已将画布平移到玩家位置','保留须佐的厚重肩甲','不要再把普通斑模型画在须佐胸甲前面遮住躯干']) assert.ok(render.includes(feature), 'missing renderer feature: '+feature);
+          for (const feature of ['function drawMadaraOtherView','function drawMadaraFourWayArms','左手向右横斩，右手向左横斩','调用方已将画布平移到玩家位置','保留须佐的厚重肩甲','不要再把普通斑模型画在须佐胸甲前面遮住躯干','var bodyAngle=madaraDir===\'up\'?Math.PI','ctx.rotate(bodyAngle)','ctx.rotate(armAngle)','drawMadaraFourWayArms(ctx,g,\'down\')']) assert.ok(render.includes(feature), 'missing renderer feature: '+feature);
           const arms = render.slice(render.indexOf('function drawMadaraFourWayArms'), render.indexOf('// v3.9.3：斑的完全体须佐能乎'));
           assert.ok(!arms.includes('ctx.translate(p.x,p.y-8)'), 'arms must use caller local coordinates');
+          assert.ok(!render.includes("if(madaraDir!=='down'){drawMadaraOtherView(ctx,g,madaraDir);ctx.restore();return;}"), 'direction changes must not bypass the complete Susanoo body');
           assert.ok(render.includes("if (!blink && !(g.hero === 'madara' && g.madaraSusanooT > 0))"), 'normal Madara sprite must not cover the Susanoo torso');
           const C = require('./web/core.js');
           const g = C.createGame('madara');
@@ -149,10 +150,10 @@ jobs:
           assert.ok(g.madaraNormalAttackAnim > 0);
           const mini=C.createGame('madara');assert.equal(C.castMadaraMini(mini),true);assert.ok(mini.madaraSkillLock>0);
           const ult=C.createGame('madara');assert.equal(C.playerSkill(ult),true);assert.ok(ult.madaraSkillLock>0);
-          console.log('Madara v4.0.1 checks passed');
+          console.log('Madara v4.0.5 renderer and targeting checks passed');
           NODE
 
-      - name: Validate Madara v4.0.4 directional Susanoo rendering
+      - name: Validate Madara v4.0.5 full-body directional Susanoo rendering
         run: |
           node --check web/core.js
           node --check web/render.js
@@ -213,7 +214,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v4.0.4-apk
+          name: 忍界生存战版本整合-v4.0.5-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -231,7 +232,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v4.0.4.apk"
+          path = "releases/naruto-v4.0.5.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -244,7 +245,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v4.0.4 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v4.0.5 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
