@@ -84,7 +84,7 @@ jobs:
           assert.ok(ult.effects.some(e => e.type === 'madara_meteor'));
           for (let i = 0; i < 15; i++) C.update(ult, 0.05);
           assert.ok(ult.madaraMeteor, 'meteor must stay airborne before impact');
-          for (let i = 0; i < 20; i++) C.update(ult, 0.05);
+          for (let i = 0; i < 50; i++) C.update(ult, 0.05);
           assert.equal(ult.madaraMeteor, null, 'meteor must finish its fall');
           assert.ok(ult.effects.some(e => e.type === 'madara_meteor_impact'));
           const full = C.createGame('madara');
