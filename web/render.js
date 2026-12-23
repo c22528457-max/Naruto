@@ -1261,7 +1261,7 @@
     ctx.fillStyle = 'rgba(0,0,0,0.72)';
     ctx.fillRect(0, 0, W, H);
     center(ctx, win ? '胜利！' : '挑战结束', W / 2, 500, 64, win ? '#ffe38a' : '#ffffff', 'rgba(0,0,0,0.6)');
-    center(ctx, win ? '你击败了天道佩恩' : '你被佩恩击败了', W / 2, 560, 28, '#f5d18a');
+    center(ctx, win ? '你击败了天道佩恩' : (g.deathMessage || ('你被' + (g.killerName || '未知敌人') + '击杀')), W / 2, 560, 28, '#f5d18a');
     var mm = Math.floor(g.time / 60), ss = Math.floor(g.time % 60);
     center(ctx, '生存时间 ' + pad2(mm) + ':' + pad2(ss) + ' · 击败 ' + g.killCount + ' 个敌人', W / 2, 625, 22, '#c5d3d0');
     center(ctx, '击败佩恩 ' + g.painKilled + '/6', W / 2, 660, 22, '#c5d3d0');
