@@ -462,7 +462,7 @@
     return Math.min(CONFIG.SHADOW_CLONE_MAX_INHERIT,
       CONFIG.SHADOW_CLONE_BASE_INHERIT + CONFIG.SHADOW_CLONE_INHERIT_PER_LV * (g.shadowLevel || 0));
   }
-  function effAttackCd(g) { return CONFIG.ATTACK_CD * (g.hero === 'madara' ? (4/3) : 1) * (g.atkCdMult || 1); }
+  function effAttackCd(g) { return CONFIG.ATTACK_CD * (g.hero === 'madara' ? (16/9) : 1) * (g.atkCdMult || 1); }
   function effAttackRange(g) { return CONFIG.ATTACK_RANGE * (g.rangeMult || 1); }
   function effSkillRadius(g) { return HEROES[g.hero].skillRadius * (g.skillRadMult || 1); }
   function effSkillCd(g) { return HEROES[g.hero].skillCd * (g.skillCdMult || 1); }
@@ -733,10 +733,12 @@
       g.attackCd=full?1.5:(g.attackCdMax||CONFIG.ATTACK_CD);
       if(full)g.madaraAttackAnim=0.72;else g.madaraNormalAttackAnim=0.62;
       var hasMove=g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05,mdx=hasMove?g.input.x:(g.madaraFacingX||g.facingX||1),mdy=hasMove?g.input.y:(g.madaraFacingY||g.facingY||0);
-      var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;g.madaraFacingX=mdx;g.madaraFacingY=mdy;
-      var mr=full?285:190,hits=[],facingCos=full?0.342:0.15;
-      for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius||dd<0.001)continue;var dot=(vx*mdx+vy*mdy)/dd;if(dot<facingCos)continue;hits.push({i:mi,d:dd});}
+      var ml=Math.sqrt(mdx*mdx+mdy*mdy)||1;mdx/=ml;mdy/=ml;
+      var mr=full?285:190,hits=[];
+      for(var mi=0;mi<g.enemies.length;mi++){var me=g.enemies[mi];if(!isEnemyTargetable(me))continue;var vx=me.x-g.player.x,vy=me.y-g.player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd>mr+me.radius||dd<0.001)continue;if(full&&((vx*mdx+vy*mdy)/dd)<0.342)continue;hits.push({i:mi,d:dd});}
       hits.sort(function(a,b){return a.d-b.d;});
+      if(!full&&hits.length){var aim=g.enemies[hits[0].i],ax=aim.x-g.player.x,ay=aim.y-g.player.y,al=Math.sqrt(ax*ax+ay*ay)||1;mdx=ax/al;mdy=ay/al;}
+      if(!full){g.madaraFacingX=mdx;g.madaraFacingY=mdy;}
       if(full){g.effects.push({type:'madara_blade_fan',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.72,ttl:0.72});for(var mf=hits.length-1;mf>=0;mf--)damageEnemy(g,hits[mf].i,999999,true);}
       else{g.effects.push({type:'madara_arm_sweep',x:g.player.x,y:g.player.y,dx:mdx,dy:mdy,t:0.62,ttl:0.62});for(var mn=hits.length-1;mn>=0;mn--)damageEnemy(g,hits[mn].i,(g.attackDmg||30)*1.6);}
       return true;
@@ -1813,13 +1815,15 @@
     if (g.hero === 'madara' && g.madaraSkillLock > 0) return;
     if (g.attackCd > 0) return;
     var range = g.hero==='madara'?(g.madaraSusanooT>0?285:270):g.attackRange;
-    var has = false, fx=g.hero==='madara'?(g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.x:(g.madaraFacingX||1)):0, fy=g.hero==='madara'?(g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.y:(g.madaraFacingY||0)):0;
+    var has = false, fullMadara=g.hero==='madara'&&g.madaraSusanooT>0;
+    var fx=fullMadara?(g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.x:(g.madaraFacingX||1)):0;
+    var fy=fullMadara?(g.input&&Math.abs(g.input.x)+Math.abs(g.input.y)>0.05?g.input.y:(g.madaraFacingY||0)):0;
     var fl=Math.sqrt(fx*fx+fy*fy)||1;fx/=fl;fy/=fl;
     for (var i = 0; i < g.enemies.length; i++) {
       var target=g.enemies[i]; if (!isEnemyTargetable(target)) continue;
       var tx=target.x-g.player.x,ty=target.y-g.player.y,td=Math.sqrt(tx*tx+ty*ty);
       if (td-target.radius > range) continue;
-      if(g.hero==='madara'&&td>0.001&&(tx*fx+ty*fy)/td<(g.madaraSusanooT>0?0.342:0.15))continue;
+      if(fullMadara&&td>0.001&&(tx*fx+ty*fy)/td<0.342)continue;
       has=true;break;
     }
     if (!has) return;
