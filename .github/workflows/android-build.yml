@@ -45,11 +45,18 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
 
+      - name: Locate APK
+        run: |
+          find . -name '*.apk' -type f 2>/dev/null | head -20
+          find / -xdev -name '*.apk' 2>/dev/null | head -20
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: naruto-v3.7.3-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            **/outputs/apk/debug/*.apk
           if-no-files-found: error
 
       - name: Publish APK to repository
