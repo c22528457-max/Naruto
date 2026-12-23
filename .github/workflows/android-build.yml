@@ -47,7 +47,7 @@ jobs:
           assert.equal(C.isPlayerInvulnerable(half), true);
           const meteor = C.createGame('madara');
           assert.equal(C.playerSkill(meteor), true);
-          assert.equal(meteor.madaraMeteor.t, 8.0);
+          assert.equal(meteor.madaraMeteor.t, 2.0);
           const full = C.createGame('madara');
           assert.equal(C.activateMadaraSusanoo(full), true);
           full.enemies = [{id:999,x:full.player.x+80,y:full.player.y,radius:12,hp:500,maxHp:500,speed:0,kind:'test',color:'#fff'}];
@@ -156,7 +156,7 @@ jobs:
           NODE
 
 
-      - name: Validate Madara v4.0.7 Ten Tails meteor ultimate
+      - name: Validate Madara v4.0.8 three-second Ten Tails meteor ultimate
         run: |
           node --check web/core.js
           node --check web/render.js
@@ -166,26 +166,27 @@ jobs:
           const g = C.createGame('madara');
           const px = g.player.x, py = g.player.y;
           assert.equal(C.playerSkill(g), true);
-          assert.equal(g.madaraMeteor.t, 8.0);
+          assert.equal(g.madaraMeteor.t, 2.0);
           assert.equal(g.madaraMeteor.startY, py - 4200);
           assert.equal(g.madaraMeteor.targetY, py - 1180);
-          assert.equal(g.madaraSkillLock, 8.25);
-          assert.equal(g.madaraMiniLock, 8.0);
+          assert.equal(g.madaraSkillLock, 3.0);
+          assert.equal(g.madaraMiniLock, 3.0);
           assert.ok(g.effects.some(e => e.type === 'madara_ult_half_susanoo'), 'ultimate must reuse the half-body Susanoo visual');
           assert.ok(!g.effects.some(e => e.type === 'madara_double_susanoo_ult'), 'old double-face Susanoo must not appear');
           const meteorFx = g.effects.find(e => e.type === 'madara_meteor');
           assert.equal(meteorFx.startY, py - 4200);
           assert.equal(meteorFx.targetY, py - 1180);
-          for (let i = 0; i < 161; i++) C.update(g, 0.05);
+          for (let i = 0; i < 42; i++) C.update(g, 0.05);
           assert.equal(g.madaraMeteor, null, 'meteor impacts after the slow fall');
-          assert.ok(g.madaraMeteorFlash > 2.4, 'impact triggers a long nuclear whiteout flash');
+          assert.ok(g.madaraMeteorFlash > 0.8, 'impact triggers a short, intense whiteout flash');
           assert.ok(g.effects.some(e => e.type === 'madara_meteor_impact' && e.y === py), 'impact explosion is centered on the Susanoo');
           const renderer = require('node:fs').readFileSync('web/render.js','utf8');
           assert.ok(renderer.includes('var scale=7.6'), 'meteor must be enormous');
           assert.ok(renderer.includes('var mx=ef.x;'), 'meteor must fall vertically from directly overhead');
-          assert.ok(renderer.includes('Math.pow(blast, 0.58)'), 'impact must retain a long, bright whiteout');
+          assert.ok(renderer.includes('Math.pow(blast, 0.42)'), 'impact must produce a sharp, intense whiteout');
+          assert.ok(renderer.includes("'#ff9a32'"), 'meteor must have glowing lava cracks like the reference');
           assert.ok(renderer.includes('ctx.createRadialGradient(ef.x,ef.y,8,ef.x,ef.y,blastR)'), 'impact must render a layered nuclear bloom');
-          console.log('Madara v4.0.7 meteor ultimate checks passed');
+          console.log('Madara v4.0.8 three-second meteor ultimate checks passed');
           NODE
 
       - name: Validate Madara v4.0.6 full-body directional Susanoo rendering
@@ -249,7 +250,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v4.0.7-apk
+          name: 忍界生存战版本整合-v4.0.8-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -267,7 +268,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v4.0.7.apk"
+          path = "releases/naruto-v4.0.8.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -280,7 +281,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v4.0.7 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v4.0.8 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
