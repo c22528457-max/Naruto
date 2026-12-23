@@ -2108,7 +2108,7 @@
       } else if (d < e.radius + CONFIG.PLAYER_RADIUS && e.attackCd <= 0) {
         e.attackCd = PAIN_ATTACK_INTERVAL;
         var dmg = e.boss ? PAIN_DMG[e.kind] : (e.dmg !== undefined ? e.dmg : 4);
-        hurtPlayer(g, dmg, e.name || (e.boss ? PAIN_NAMES[e.kind] : '通灵兽'));
+        hurtPlayer(g, dmg, e.name || (e.boss ? PAIN_NAMES[e.kind] : ((SUMMONS[e.summon] && SUMMONS[e.summon].name) || '通灵兽')));
         if (g.mode !== 'play') return;
       }
     }
@@ -2124,7 +2124,7 @@
       m.attackCd = Math.max(0, m.attackCd - dt);
       if (d < m.radius + CONFIG.PLAYER_RADIUS && m.attackCd <= 0) {
         m.attackCd = 1.0;
-        hurtPlayer(g, 2, (SUMMONS[m.kind] && SUMMONS[m.kind].name) || '通灵兽');
+        hurtPlayer(g, 2, '熊猫');
         if (g.mode !== 'play') return;
       }
     }
