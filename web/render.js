@@ -927,6 +927,10 @@
       ctx.fillStyle='#061936';ctx.beginPath();ctx.moveTo(-s*25,-142);ctx.lineTo(s*8,-188);ctx.lineTo(s*48,-164);ctx.lineTo(s*40,-120);ctx.lineTo(0,-100);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.fillStyle='#ff4be3';ctx.shadowColor='#ff3de0';ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(s*27,-135,5,3,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
     }
+    // 转向时保留须佐的厚重肩甲、肩部关节和发光装甲分层。
+    ctx.fillStyle='#0b2b59';ctx.strokeStyle='#70caff';ctx.lineWidth=4;
+    if(d==='up'){for(var sh=-1;sh<=1;sh+=2){ctx.beginPath();ctx.moveTo(sh*42,-105);ctx.lineTo(sh*82,-126);ctx.lineTo(sh*116,-91);ctx.lineTo(sh*92,-55);ctx.lineTo(sh*48,-65);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#b1eaff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sh*58,-99);ctx.lineTo(sh*91,-111);ctx.stroke();ctx.strokeStyle='#70caff';ctx.lineWidth=4;}}
+    else{ctx.beginPath();ctx.moveTo(s*24,-108);ctx.lineTo(s*76,-126);ctx.lineTo(s*111,-91);ctx.lineTo(s*84,-54);ctx.lineTo(s*38,-67);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#174779';ctx.beginPath();ctx.moveTo(-s*19,-99);ctx.lineTo(-s*48,-112);ctx.lineTo(-s*65,-79);ctx.lineTo(-s*38,-54);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#b1eaff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s*43,-104);ctx.lineTo(s*88,-111);ctx.stroke();}
     ctx.fillStyle='#061a39';ctx.strokeStyle='#58baff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-42,46);ctx.lineTo(0,66);ctx.lineTo(42,46);ctx.lineTo(34,92);ctx.lineTo(0,108);ctx.lineTo(-34,92);ctx.closePath();ctx.fill();ctx.stroke();
     for(var i=0;i<2;i++){var x=d==='up'?(i?29:-29):(i?s*27:-s*28),y=(i?1:-1)*Math.sin(t)* (walk?12:1);ctx.save();ctx.translate(x,88+y);ctx.fillStyle=i?'#081d40':'#123d70';ctx.strokeStyle='#65c5ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-17,-8);ctx.lineTo(17,-8);ctx.lineTo(20,45);ctx.lineTo(13,78);ctx.lineTo(-14,78);ctx.lineTo(-21,42);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#061630';ctx.beginPath();ctx.moveTo(-17,72);ctx.lineTo(13,72);ctx.lineTo(27,91);ctx.lineTo(25,104);ctx.lineTo(-23,101);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
     ctx.restore();
@@ -936,7 +940,8 @@
     // 左手向右横斩，右手向左横斩；两侧分别绘制，不再镜像同一手臂。
     var A=d==='left'?[[-30,-85,-76,-40,-112,0,-.55], [25,-78,48,-25,72,8,.55]]:d==='right'?[[30,-85,76,-40,112,0,.55],[-25,-78,-48,-25,-72,8,-.55]]:[[-62,-85,-103,-42,-112,4,-1.08+.88*e],[62,-85,103,-42,112,4,1.08-.88*e]];
     if(d!=='left'&&d!=='right'&&g.madaraAttackAnim<=0){A[0][6]=-.18+st;A[1][6]=.18-st;}
-    ctx.save();ctx.translate(p.x,p.y-8);
+    ctx.save();
+    // 调用方已将画布平移到玩家位置；这里使用局部坐标，避免双重平移把手臂和双刀画出屏幕。
     for(var i=0;i<2;i++){var a=A[i],ang=a[6];ctx.save();ctx.lineCap='round';ctx.strokeStyle='#04142f';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.lineTo(a[4],a[5]);ctx.stroke();ctx.strokeStyle='#2778bd';ctx.lineWidth=28;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.lineTo(a[4],a[5]);ctx.stroke();ctx.fillStyle='#0b2d5d';ctx.strokeStyle='#b6edff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(a[4],a[5],20,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.translate(a[4],a[5]);ctx.rotate(ang);ctx.fillStyle='#16253d';ctx.fillRect(-7,-8,14,32);ctx.strokeStyle='#e8f7ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,22);ctx.lineTo(15,22);ctx.stroke();var gr=ctx.createLinearGradient(-15,25,15,215);gr.addColorStop(0,'#effbff');gr.addColorStop(.3,'#8edcff');gr.addColorStop(1,'#092e68');ctx.fillStyle=gr;ctx.strokeStyle='#d5f5ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-10,25);ctx.lineTo(10,25);ctx.lineTo(21,180);ctx.lineTo(0,218);ctx.lineTo(-21,180);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
     ctx.restore();
   }
