@@ -185,64 +185,156 @@
     return true;
   }
 
-  // 角色模型：四向朝向 + 连续跑步动作，不再旋转整张平面立绘。
+  // v3.7.8：统一骨架的四向角色模型。头、躯干、手臂、腿始终属于同一身体朝向；
+  // 向下为正面、向上为背面、左右为侧面，绝不再单独旋转上半身造成腰部扭折。
   function drawHeroModel(ctx, heroId, x, y, moving, dx, dy) {
-    var styles={
-      naruto:{suit:'#e87522',dark:'#26364a',hair:'#f2c33d',skin:'#f0c39d',band:'#33485c',accent:'#fff0c2'},
-      sasuke:{suit:'#303b50',dark:'#171e2b',hair:'#24212b',skin:'#efc29e',band:'#566276',accent:'#b8c8e8'},
-      sakura:{suit:'#d94e78',dark:'#30465b',hair:'#ed91ad',skin:'#f2c6a4',band:'#8b405e',accent:'#ffe0eb'},
-      hashirama:{suit:'#426c55',dark:'#273d32',hair:'#342b25',skin:'#dba77f',band:'#665344',accent:'#b7d7ad'},
-      madara:{suit:'#593b42',dark:'#25232b',hair:'#29212a',skin:'#e0ad8d',band:'#713e45',accent:'#d5a0a0'}
+    var styles = {
+      naruto: { suit:'#ef7b22', suit2:'#ff9a35', dark:'#202b3b', hair:'#f6c928', skin:'#f2c39e', band:'#263e59', metal:'#bfc9d2', accent:'#f7e4ad' },
+      sasuke: { suit:'#343d50', suit2:'#536078', dark:'#171d29', hair:'#24232b', skin:'#edc19f', band:'#343e52', metal:'#aab6c7', accent:'#c9d6e9' },
+      sakura: { suit:'#d94d79', suit2:'#f07da0', dark:'#304052', hair:'#ed91b0', skin:'#f3c7a7', band:'#8a3d5b', metal:'#c7cbd0', accent:'#ffe1ed' },
+      hashirama: { suit:'#526d58', suit2:'#718b68', dark:'#332b27', hair:'#3c302b', skin:'#dca980', band:'#554b43', metal:'#b7b8ae', accent:'#d6c7a6' },
+      madara: { suit:'#70434b', suit2:'#94565b', dark:'#28232b', hair:'#30252b', skin:'#e5b392', band:'#633b43', metal:'#b8a9a0', accent:'#d6a6a0' }
     };
-    var s=styles[heroId]||styles.naruto, dir=0;
-    if(Math.abs(dx)+Math.abs(dy)>0.05) dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
-    var side=dir===1||dir===3, back=dir===0, phase=animTime*13;
-    var stride=moving?Math.sin(phase):Math.sin(animTime*2.5)*0.035;
-    var bounce=moving?Math.abs(Math.sin(phase))*2.1:0;
-    var torsoTurn=side?(dir===1?0.10:-0.10):(dir===2?Math.PI:0);
-    ctx.save();ctx.translate(x,y-bounce);
-    ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(0,20,13,4.5,0,0,Math.PI*2);ctx.fill();
-    // 近侧腿与远侧腿以髋关节为轴摆动，鞋尖随步态抬起。
-    function leg(sign,phaseOffset){
-      var a=Math.sin(phase+phaseOffset)*(moving?0.58:0.035);
-      ctx.save();ctx.translate(sign*5,6);ctx.rotate(a);
-      ctx.strokeStyle=s.dark;ctx.lineWidth=5.8;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sign*0.8,9);ctx.lineTo(sign*1.2,15);ctx.stroke();
-      ctx.fillStyle='#252a32';ctx.beginPath();ctx.ellipse(sign*2,16,5,2.6,0,0,Math.PI*2);ctx.fill();ctx.restore();
-    }
-    leg(-1,Math.PI);leg(1,0);
-    // 身体、肩膀、手臂、头部作为同一躯干层旋转，手臂从肩关节独立摆动。
-    ctx.save();ctx.translate(0,0);ctx.rotate(torsoTurn);
-    var bw=side?13:18;
-    ctx.fillStyle=s.suit;ctx.beginPath();ctx.moveTo(-bw/2,-8);ctx.quadraticCurveTo(0,-11,bw/2,-8);ctx.lineTo(bw/2,8);ctx.lineTo(-bw/2,8);ctx.closePath();ctx.fill();
-    ctx.fillStyle=s.dark;ctx.fillRect(-bw/2,4,bw,4);
-    // 领口、腰带与角色专属胸前细节。
-    ctx.strokeStyle=s.accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-3,-7);ctx.lineTo(0,-2);ctx.lineTo(3,-7);ctx.stroke();
-    ctx.fillStyle=s.dark;ctx.fillRect(-bw/2-1,-7,3,4);ctx.fillRect(bw/2-2,-7,3,4);
-    function arm(sign,offset,far){
-      ctx.save();ctx.translate(sign*(bw/2-1),-5);
-      ctx.rotate((moving?Math.sin(phase+offset)*0.72:0.04)+ (far?0.12:0));
-      ctx.strokeStyle=far?s.dark:s.suit;ctx.lineWidth=5.2;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sign*1.2,7);ctx.lineTo(sign*0.4,13);ctx.stroke();
-      ctx.fillStyle=s.skin;ctx.beginPath();ctx.arc(sign*0.4,14,2.6,0,Math.PI*2);ctx.fill();
+    var s = styles[heroId] || styles.naruto;
+    var dir = 0;
+    if (Math.abs(dx) + Math.abs(dy) > 0.05) dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+    var side = dir === 1 || dir === 3;
+    var back = dir === 0;
+    var phase = animTime * 13.5;
+    var stride = moving ? Math.sin(phase) : 0;
+    var lift = moving ? Math.abs(Math.sin(phase)) * 2.2 : 0;
+    var bob = moving ? Math.abs(Math.sin(phase * 2)) * 1.15 : Math.sin(animTime * 2.4) * 0.18;
+    var facing = dir === 3 ? -1 : 1;
+    ctx.save();
+    ctx.translate(x, y - bob);
+    // 脚下阴影保持在世界平面，不跟随身体转向。
+    ctx.fillStyle = 'rgba(0,0,0,.32)';
+    ctx.beginPath(); ctx.ellipse(0, 19, 13, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 所有肢体都在同一身体局部坐标内：髋部、膝部、脚踝连续摆动。
+    function drawLeg(sign, phaseOffset, far) {
+      var swing = moving ? Math.sin(phase + phaseOffset) * 0.48 : 0.025;
+      var knee = moving ? Math.max(0, Math.sin(phase + phaseOffset)) * 0.28 : 0;
+      ctx.save();
+      if (side) {
+        if (far) ctx.globalAlpha *= 0.48;
+        ctx.translate(facing * (far ? -1.5 : 1.5), 5);
+        ctx.rotate(swing * facing);
+      } else {
+        ctx.translate(sign * 4.7, 5);
+        ctx.rotate(swing * (far ? -1 : 1));
+      }
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = s.dark; ctx.lineWidth = 6.2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 7); ctx.stroke();
+      ctx.translate(0, 7); ctx.rotate(knee);
+      ctx.strokeStyle = s.suit; ctx.lineWidth = 5.4;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 7.2); ctx.stroke();
+      ctx.fillStyle = '#202631'; ctx.beginPath(); ctx.ellipse(side ? facing * 2.5 : 1, 8, 4.8, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#aeb7c0'; ctx.fillRect(side ? facing * 1.5 : -1.8, 6.8, 3.5, 1.1);
       ctx.restore();
     }
-    arm(-1,0,true);arm(1,Math.PI,false);
-    // 头颈与头部随躯干转向，后脑/侧脸轮廓不再是圆形贴片。
-    ctx.fillStyle=s.skin;ctx.fillRect(-2,-12,4,5);
-    ctx.fillStyle=s.skin;ctx.beginPath();ctx.ellipse(side?(dir===1?1:-1):0,-18,side?6.5:8,8.5,side?0.12:0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=s.hair;ctx.beginPath();
-    if(heroId==='naruto'){ctx.moveTo(-8,-22);ctx.lineTo(-11,-30);ctx.lineTo(-5,-27);ctx.lineTo(-2,-34);ctx.lineTo(2,-28);ctx.lineTo(7,-32);ctx.lineTo(10,-23);ctx.lineTo(7,-15);ctx.lineTo(-7,-15);}
-    else if(heroId==='sasuke'){ctx.moveTo(-8,-22);ctx.lineTo(-9,-31);ctx.lineTo(-2,-27);ctx.lineTo(2,-35);ctx.lineTo(4,-28);ctx.lineTo(10,-31);ctx.lineTo(8,-17);ctx.lineTo(-7,-15);}
-    else if(heroId==='sakura'){ctx.moveTo(-8,-22);ctx.lineTo(-7,-30);ctx.lineTo(0,-27);ctx.lineTo(8,-30);ctx.lineTo(8,-18);ctx.lineTo(-7,-15);}
-    else{ctx.moveTo(-9,-19);ctx.lineTo(-11,-29);ctx.lineTo(-4,-27);ctx.lineTo(0,-35);ctx.lineTo(5,-27);ctx.lineTo(11,-30);ctx.lineTo(9,-17);ctx.lineTo(-8,-14);}
-    ctx.closePath();ctx.fill();
-    ctx.fillStyle=s.band;ctx.fillRect(-7,-23,14,3);ctx.fillStyle='#c5cbd0';ctx.fillRect(-2,-23,4,2);
-    if(!back){ctx.fillStyle='#25252a';ctx.beginPath();ctx.ellipse(side?(dir===1?3:-3):-3,-18,1.2,1.5,0,0,Math.PI*2);ctx.fill();if(!side){ctx.beginPath();ctx.ellipse(3,-18,1.2,1.5,0,0,Math.PI*2);ctx.fill();}}
-    if(heroId==='naruto'&&!back){ctx.strokeStyle='#b85a43';ctx.lineWidth=1.2;for(var q=-1;q<=1;q++){ctx.beginPath();ctx.moveTo(q*4-1,-14);ctx.lineTo(q*4+1,-12);ctx.stroke();}}
-    if(heroId==='madara'){ctx.fillStyle='#713e45';ctx.fillRect(-bw/2,0,bw,2);}
-    if(heroId==='hashirama'){ctx.fillStyle='#4d352b';ctx.fillRect(-bw/2-2,-3,3,11);ctx.fillRect(bw/2-1,-3,3,11);}
-    ctx.restore();ctx.restore();
+    drawLeg(-1, Math.PI, true);
+    drawLeg(1, 0, false);
+
+    // 后侧手臂先画，肩关节与躯干同向，肘部有独立弯曲。
+    function drawArm(sign, offset, far) {
+      var swing = moving ? Math.sin(phase + offset) * 0.62 : 0.035;
+      ctx.save();
+      if (far) ctx.globalAlpha *= 0.68;
+      ctx.translate(side ? facing * 4.8 : sign * 7.3, -5.5);
+      ctx.rotate(swing * (side ? facing : 1));
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = s.dark; ctx.lineWidth = 6.2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sign * 1.1, 6.5); ctx.stroke();
+      ctx.strokeStyle = s.suit2; ctx.lineWidth = 5.1;
+      ctx.beginPath(); ctx.moveTo(sign * 1.1, 6.5); ctx.lineTo(sign * 0.4, 12.2); ctx.stroke();
+      ctx.fillStyle = s.skin; ctx.beginPath(); ctx.arc(sign * 0.4, 13.4, 2.7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    drawArm(-1, Math.PI, true);
+
+    // 身体不再做 180° 半身旋转；方向变化由正/背/侧面造型整体表达。
+    var bodyW = side ? 11.5 : 17.5;
+    ctx.fillStyle = s.dark;
+    ctx.beginPath(); ctx.moveTo(-bodyW/2-1, -8); ctx.lineTo(bodyW/2+1, -8); ctx.lineTo(bodyW/2+2, 8); ctx.lineTo(-bodyW/2-2, 8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = s.suit;
+    ctx.beginPath(); ctx.moveTo(-bodyW/2, -9); ctx.lineTo(bodyW/2, -9); ctx.lineTo(bodyW/2-1, 7); ctx.lineTo(-bodyW/2+1, 7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = s.suit2; ctx.fillRect(-bodyW/2+1, -7, bodyW-2, 3);
+    ctx.fillStyle = s.dark; ctx.fillRect(-bodyW/2, 4, bodyW, 4);
+    // 拉链/胸甲、腰带与角色专属标记。
+    if (!back && !side) {
+      ctx.strokeStyle = s.accent; ctx.lineWidth = 1.35;
+      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(0, 3); ctx.stroke();
+      ctx.fillStyle = s.metal; ctx.fillRect(-1, -5, 2, 1.5);
+    } else if (back) {
+      ctx.fillStyle = s.dark; ctx.fillRect(-2.5, -5, 5, 7);
+      ctx.strokeStyle = s.accent; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0, -1.5, 2.1, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (heroId === 'naruto') {
+      ctx.fillStyle = '#f4dfb1'; ctx.fillRect(-bodyW/2+1, -2, 2, 3);
+    } else if (heroId === 'sasuke') {
+      ctx.fillStyle = '#d8dce4'; ctx.fillRect(-bodyW/2+1, -4, 2, 5);
+    } else if (heroId === 'sakura') {
+      ctx.fillStyle = '#f6c3d2'; ctx.fillRect(-2, -6, 4, 2);
+    } else if (heroId === 'hashirama') {
+      ctx.fillStyle = '#463a32'; ctx.fillRect(-bodyW/2-2, -6, 3, 13); ctx.fillRect(bodyW/2-1, -6, 3, 13);
+      ctx.strokeStyle = s.accent; ctx.lineWidth = 1; ctx.strokeRect(-bodyW/2+2, -5, bodyW-4, 8);
+    } else if (heroId === 'madara') {
+      ctx.fillStyle = '#9b5a5c'; ctx.fillRect(-bodyW/2-2, -7, 3, 14); ctx.fillRect(bodyW/2-1, -7, 3, 14);
+      ctx.fillStyle = '#3a2830'; ctx.fillRect(-bodyW/2+1, 1, bodyW-2, 3);
+    }
+    drawArm(1, 0, false);
+
+    // 颈部与头部始终位于肩部上方；向下时看到脸，向上时看到后脑。
+    ctx.fillStyle = s.skin; ctx.fillRect(-2.6, -13, 5.2, 5);
+    ctx.fillStyle = s.skin;
+    ctx.beginPath(); ctx.ellipse(side ? facing * 0.8 : 0, -19, side ? 6.2 : 7.7, 8.1, 0, 0, Math.PI * 2); ctx.fill();
+    // 耳朵
+    if (!side) { ctx.beginPath(); ctx.arc(-7.2, -18.5, 1.8, 0, Math.PI * 2); ctx.arc(7.2, -18.5, 1.8, 0, Math.PI * 2); ctx.fill(); }
+    // 发型轮廓：鸣人尖刺、佐助向后尖刺、小樱短发、柱间/斑长发。
+    ctx.fillStyle = s.hair;
+    ctx.beginPath();
+    if (heroId === 'naruto') {
+      ctx.moveTo(-8,-22); ctx.lineTo(-12,-29); ctx.lineTo(-6,-27); ctx.lineTo(-5,-34);
+      ctx.lineTo(0,-29); ctx.lineTo(4,-35); ctx.lineTo(6,-28); ctx.lineTo(12,-31);
+      ctx.lineTo(9,-22); ctx.lineTo(7,-14); ctx.lineTo(-7,-14); ctx.closePath();
+    } else if (heroId === 'sasuke') {
+      ctx.moveTo(-8,-22); ctx.lineTo(-12,-31); ctx.lineTo(-5,-28); ctx.lineTo(-1,-35);
+      ctx.lineTo(2,-28); ctx.lineTo(9,-34); ctx.lineTo(8,-24); ctx.lineTo(7,-14); ctx.lineTo(-7,-14); ctx.closePath();
+    } else if (heroId === 'sakura') {
+      ctx.moveTo(-9,-21); ctx.lineTo(-10,-30); ctx.lineTo(-4,-27); ctx.lineTo(0,-31);
+      ctx.lineTo(8,-28); ctx.lineTo(10,-20); ctx.lineTo(8,-14); ctx.lineTo(-8,-14); ctx.closePath();
+    } else {
+      ctx.moveTo(-9,-21); ctx.lineTo(-13,-30); ctx.lineTo(-7,-28); ctx.lineTo(-4,-35);
+      ctx.lineTo(1,-29); ctx.lineTo(6,-35); ctx.lineTo(12,-30); ctx.lineTo(9,-20);
+      ctx.lineTo(8,-13); ctx.lineTo(-8,-13); ctx.closePath();
+    }
+    ctx.fill();
+    if (heroId === 'hashirama' || heroId === 'madara') {
+      ctx.fillRect(-10, -18, 3, 13); ctx.fillRect(7, -18, 3, 13);
+    }
+    // 护额：正面和侧面可见金属叶标，背面只见绑带。
+    ctx.fillStyle = s.band; ctx.fillRect(side ? -5 : -7, -24, side ? 10 : 14, 3.2);
+    ctx.fillStyle = s.metal;
+    if (!back) { ctx.fillRect(side ? -1 : -3, -23.7, side ? 3 : 6, 2.2); ctx.fillStyle = '#596675'; ctx.fillRect(side ? 0 : -1, -23.2, 1.5, 1.2); }
+    // 眼睛与鸣人脸颊三道胡须；背面不绘制五官。
+    if (!back) {
+      ctx.fillStyle = '#252832';
+      if (side) { ctx.fillRect(facing * 2.5 - 0.7, -19, 1.5, 1.7); }
+      else { ctx.fillRect(-4, -19, 2, 1.8); ctx.fillRect(2, -19, 2, 1.8); }
+      if (heroId === 'naruto') {
+        ctx.strokeStyle = '#a85b4b'; ctx.lineWidth = 1;
+        for (var q = -1; q <= 1; q++) {
+          ctx.beginPath(); ctx.moveTo(q * 3.8 - 1.2, -15); ctx.lineTo(q * 3.8 + 1.2, -13.6); ctx.stroke();
+        }
+      }
+      if (heroId === 'sasuke') {
+        ctx.strokeStyle = '#4a5365'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-5,-21); ctx.lineTo(5,-21); ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   // 镜头可见区域左上角（世界坐标）
