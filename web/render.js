@@ -1061,6 +1061,7 @@
     var faceLen=Math.sqrt(faceX*faceX+faceY*faceY)||1;faceX/=faceLen;faceY/=faceLen;
     // 采用上、下、左、右四向模型朝向，停下后继续保持最后的朝向。
     if(Math.abs(faceX)>Math.abs(faceY)){faceY=0;faceX=faceX<0?-1:1;}else{faceX=0;faceY=faceY<0?-1:1;}
+    var madaraDir=madaraDirection(g);
     drawMadaraFourWayArms(ctx,g,madaraDir);
     ctx.restore();return;
     for(var side=-1;side<=1;side+=2){
