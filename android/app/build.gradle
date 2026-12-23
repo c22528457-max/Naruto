@@ -10,8 +10,8 @@ android {
         applicationId "com.naruto.survival"
         minSdk 21
         targetSdk 34
-        versionCode 387
-        versionName "3.9.5"
+        versionCode 388
+        versionName "3.9.6"
     }
 
     buildTypes {

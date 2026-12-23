@@ -35,6 +35,30 @@ jobs:
           echo "GRADLE_HOME=/opt/gradle-8.7" >> $GITHUB_ENV
           echo "/opt/gradle-8.7/bin" >> $GITHUB_PATH
 
+      - name: Validate Madara v3.9.6
+        run: |
+          node --check web/core.js
+          node --check web/render.js
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const C = require('./web/core.js');
+          const half = C.createGame('madara');
+          assert.equal(C.castMadaraMini(half), true);
+          assert.equal(C.isPlayerInvulnerable(half), true);
+          const meteor = C.createGame('madara');
+          assert.equal(C.playerSkill(meteor), true);
+          assert.equal(meteor.madaraMeteor.t, 3.2);
+          const full = C.createGame('madara');
+          assert.equal(C.activateMadaraSusanoo(full), true);
+          full.enemies = [{id:999,x:full.player.x+80,y:full.player.y,radius:12,hp:500,maxHp:500,speed:0,kind:'test',color:'#fff'}];
+          full.attackCd = 0;
+          assert.equal(C.playerAttack(full), true);
+          assert.equal(full.attackCd, 1.5);
+          assert.equal(full.enemies.length, 0);
+          assert.ok(full.madaraAttackAnim > 0);
+          console.log('Madara v3.9.6 checks passed');
+          NODE
+
       - name: Validate game scripts and Madara skills
         run: |
           node --check web/core.js
@@ -72,7 +96,7 @@ jobs:
           assert.equal(C.castMadaraMini(full), true);
           assert.ok(full.effects.some(e => e.type === 'madara_ground_crack'));
           assert.ok(full.effects.some(e => e.type === 'madara_susanoo_slash'));
-          console.log('Madara 3.9.5 behavior checks passed');
+          console.log('Madara 3.9.6 behavior checks passed');
           NODE
 
       - name: Prepare web assets
@@ -113,7 +137,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v3.9.5-apk
+          name: 忍界生存战版本整合-v3.9.6-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -131,7 +155,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v3.9.5.apk"
+          path = "releases/naruto-v3.9.6.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -144,7 +168,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v3.9.5 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v3.9.6 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
