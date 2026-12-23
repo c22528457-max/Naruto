@@ -81,7 +81,7 @@ jobs:
 
       - name: Publish APK to repository
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)
