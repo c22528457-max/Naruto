@@ -1204,7 +1204,7 @@
     if(m.t<=0&&!m.hit){m.hit=true;
       for(var i=g.enemies.length-1;i>=0;i--)damageEnemy(g,i,999999,true);
       for(var j=g.minions.length-1;j>=0;j--)g.minions.splice(j,1);
-      g.effects.push({type:'madara_meteor_impact',x:m.x,y:m.y+1180,r:2650*(g.skillRadMult||1),t:3.2,ttl:3.2});
+      g.effects.push({type:'madara_meteor_impact',x:m.x,y:m.y,r:2650*(g.skillRadMult||1),t:3.2,ttl:3.2});
       g.madaraMeteorFlash=2.6;g.screenFlash=1.0;g.screenFlashMax=1.0;
       triggerScreenShake(g,1.8,2.4);g.madaraMeteor=null;
     }
