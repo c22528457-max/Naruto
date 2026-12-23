@@ -43,7 +43,14 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
+          {
+            echo "## Gradle tail"
+            tail -40 /tmp/gradle.log
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Locate APK
         run: |
