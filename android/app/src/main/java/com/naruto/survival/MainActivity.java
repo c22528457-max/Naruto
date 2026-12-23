@@ -7,7 +7,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
-import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -99,8 +98,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        WebBackForwardList history = webView != null ? webView.copyBackForwardList() : null;
-        if (history != null && history.canGoBack()) {
+        if (webView != null && webView.canGoBack()) {
             webView.goBack();
             return;
         }
