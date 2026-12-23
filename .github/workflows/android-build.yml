@@ -128,17 +128,14 @@ jobs:
           console.log('Madara v4.0.2 checks passed');
           NODE
 
-      - name: Validate Madara v4.0.1
+      - name: Validate Madara v4.0.2 renderer and targeting
         run: |
           node --check web/core.js
           node --check web/render.js
-          const render = require('node:fs').readFileSync('web/render.js','utf8');
-          assertRender = (s) => { if (!render.includes(s)) throw new Error('Missing renderer feature: '+s); };
-          assertRender('function drawMadaraOtherView');
-          assertRender('function drawMadaraFourWayArms');
-          assertRender('左手向右横斩，右手向左横斩');
           node <<'NODE'
           const assert = require('node:assert/strict');
+          const render = require('node:fs').readFileSync('web/render.js','utf8');
+          for (const feature of ['function drawMadaraOtherView','function drawMadaraFourWayArms','左手向右横斩，右手向左横斩']) assert.ok(render.includes(feature), 'missing renderer feature: '+feature);
           const C = require('./web/core.js');
           const g = C.createGame('madara');
           assert.ok(Math.abs(g.attackCdMax - 0.55 * 64 / 27) < 1e-9);
