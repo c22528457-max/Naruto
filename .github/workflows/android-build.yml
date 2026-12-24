@@ -277,7 +277,7 @@ jobs:
           console.log('v4.2.1 summon attribution and one-time visible blood pack checks passed');
           NODE
 
-      - name: Validate v4.2.6 Pain Invasion title and battle-start overlay
+      - name: Validate v4.2.7 Pain Invasion title and battle-start overlay
         run: |
           node --check web/core.js
           node --check web/render.js
@@ -296,10 +296,10 @@ jobs:
           assert.match(main, /state\.g\.banner = \{ text: '', t: 0/);
           assert.match(main, /state\.g\.settings = gameSettings/);
           assert.match(main, /if \(state\.screen === 'play'\) drawBattleStart\(ctx\)/);
-          console.log('v4.2.6 Pain Invasion UI checks passed');
+          console.log('v4.2.7 Pain Invasion UI checks passed');
           NODE
 
-      - name: Validate v4.2.6 Madara cinematic and Naruto clone lifetime
+      - name: Validate v4.2.7 Madara cinematic and Naruto clone lifetime
         run: |
           node --check web/core.js
           node --check web/render.js
@@ -322,9 +322,12 @@ jobs:
           assert.equal(n.shadowClones.length,0,'shadow clones expire after five seconds');
           const r = require('node:fs').readFileSync('web/render.js','utf8');
           assert.ok(r.includes('function drawMadaraCinematic'));
-          assert.ok(r.includes('meteor(414,secondY,139'));
+          assert.ok(r.includes('meteor(360,firstY,120'), 'first meteor is one-third screen width and vertical');
+          assert.ok(r.includes('var secondY=-234+secondFall*989'), 'second meteor descends vertically from the top');
+          assert.ok(r.includes('meteor(360,secondY,390'), 'second meteor fills the screen width');
+          assert.ok(r.includes('meteor(360,secondY,390,Math.min(1,(t-1.88)*2),false,0,.28)'), 'giant meteor uses a restrained vertical trail');
           assert.ok(r.includes('天碍震星'));
-          console.log('v4.2.6 cinematic and clone lifetime checks passed');
+          console.log('v4.2.7 cinematic and clone lifetime checks passed');
           NODE
 
       - name: Prepare web assets
@@ -365,7 +368,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v4.2.6-apk
+          name: 忍界生存战版本整合-v4.2.7-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -383,7 +386,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v4.2.6.apk"
+          path = "releases/naruto-v4.2.7.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -396,7 +399,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v4.2.6 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v4.2.7 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
