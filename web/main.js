@@ -60,7 +60,7 @@
     state.g = C.createGame(hero);
     state.g.banner = { text: '', t: 0, kind: 'info' }; // 开场改为屏幕中央的艺术字提示
     state.introStartAt = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    state.settings = gameSettings;
+    state.g.settings = gameSettings;
     state.g.input = { x: 0, y: 0 };
     state.screen = 'play';
     joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
