@@ -1210,9 +1210,46 @@
     // 漫画式标题框从左侧高速切入，停留后淡出。
     var titleIn=Math.max(0,Math.min(1,(t-.08)/.42)),titleOut=t>3.7?Math.max(0,1-(t-3.7)/.55):1;
     if(titleIn>0&&titleOut>0){ctx.save();ctx.globalAlpha=titleOut;var tx=-270+Math.pow(titleIn,0.55)*292;ctx.translate(tx,0);ctx.rotate(-.035);ctx.fillStyle='#f1e9d9';ctx.strokeStyle='#17131c';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(22,255);ctx.lineTo(270,225);ctx.lineTo(248,430);ctx.lineTo(208,402);ctx.lineTo(175,454);ctx.lineTo(151,405);ctx.lineTo(26,425);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#8c1f2d';ctx.font='900 55px sans-serif';ctx.textAlign='center';ctx.shadowColor='#32151b';ctx.shadowBlur=8;ctx.fillText('天碍震星',145,340);ctx.restore();}
-    function meteor(x,y,r,alpha,cracked,rotation){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rotation||0);ctx.globalCompositeOperation='lighter';var aura=ctx.createRadialGradient(0,0,r*.2,0,0,r*1.8);aura.addColorStop(0,'rgba(255,135,54,.5)');aura.addColorStop(1,'rgba(255,85,20,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,r*1.8,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';var rg=ctx.createRadialGradient(-r*.35,-r*.4,r*.08,0,0,r);rg.addColorStop(0,'#79665a');rg.addColorStop(.32,'#51433e');rg.addColorStop(.72,'#29242a');rg.addColorStop(1,'#11121a');ctx.fillStyle=rg;ctx.strokeStyle='#a66a49';ctx.lineWidth=5;ctx.beginPath();for(var k=0;k<12;k++){var a=k*Math.PI/6,rr=r*(.84+(.08*Math.sin(k*7.13)));var px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.fill();ctx.stroke();
-      for(var crater=0;crater<9;crater++){var ca=crater*2.4,cr=r*(.18+(crater%3)*.12);ctx.fillStyle='rgba(8,9,15,.42)';ctx.beginPath();ctx.ellipse(Math.cos(ca)*cr,Math.sin(ca)*cr,r*.10,r*.065,ca,0,Math.PI*2);ctx.fill();}
-      if(cracked){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ffb04b';ctx.shadowBlur=18;ctx.strokeStyle='#ffd18a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-r*.68,-r*.25);ctx.lineTo(-r*.28,-r*.04);ctx.lineTo(-r*.38,r*.34);ctx.lineTo(0,r*.16);ctx.lineTo(r*.2,r*.65);ctx.moveTo(r*.2,-r*.7);ctx.lineTo(r*.05,-r*.25);ctx.lineTo(r*.48,-r*.02);ctx.lineTo(r*.34,r*.4);ctx.stroke();ctx.restore();}ctx.restore();}
+    function meteor(x,y,r,alpha,cracked,rotation){
+      ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rotation||0);
+      // 陨石高速下坠的火焰尾迹：尾部始终朝向上方，不遮挡斑的主体。
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      for(var trail=0;trail<9;trail++){
+        var tx=(trail-4)*r*.105,ty=-r*(.72+trail*.19);
+        var tw=r*(.10+(trail%3)*.025),th=r*(.34+(trail%4)*.08);
+        var tg=ctx.createLinearGradient(tx,ty+th,tx,ty-th*.18);
+        tg.addColorStop(0,'rgba(255,92,28,0)');
+        tg.addColorStop(.52,'rgba(255,126,48,.22)');
+        tg.addColorStop(1,'rgba(255,226,157,.72)');
+        ctx.fillStyle=tg;ctx.beginPath();ctx.ellipse(tx,ty,tw,th,.04*(trail-4),0,Math.PI*2);ctx.fill();
+      }
+      var aura=ctx.createRadialGradient(0,0,r*.18,0,0,r*1.9);
+      aura.addColorStop(0,'rgba(255,143,62,.62)');aura.addColorStop(.48,'rgba(255,92,29,.2)');aura.addColorStop(1,'rgba(255,85,20,0)');
+      ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,r*1.9,0,Math.PI*2);ctx.fill();ctx.restore();
+      // 不规则岩体与分面高光，避免圆球感。
+      var pts=[];
+      for(var k=0;k<18;k++){var a=k*Math.PI/9,rr=r*(.83+.105*Math.sin(k*4.71)+.035*Math.cos(k*8.13));pts.push([Math.cos(a)*rr,Math.sin(a)*rr]);}
+      var rg=ctx.createRadialGradient(-r*.38,-r*.48,r*.06,r*.05,r*.08,r*1.2);
+      rg.addColorStop(0,'#a18a78');rg.addColorStop(.22,'#716052');rg.addColorStop(.58,'#40363a');rg.addColorStop(.86,'#24232c');rg.addColorStop(1,'#10121b');
+      ctx.fillStyle=rg;ctx.strokeStyle='#b47a55';ctx.lineWidth=Math.max(4,r*.035);ctx.beginPath();
+      for(var p=0;p<pts.length;p++){if(!p)ctx.moveTo(pts[p][0],pts[p][1]);else ctx.lineTo(pts[p][0],pts[p][1]);}
+      ctx.closePath();ctx.fill();ctx.stroke();
+      // 岩层切面。
+      ctx.save();ctx.globalAlpha*=.52;ctx.fillStyle='#b59a7d';ctx.beginPath();ctx.moveTo(-r*.72,-r*.28);ctx.lineTo(-r*.32,-r*.78);ctx.lineTo(r*.12,-r*.69);ctx.lineTo(-r*.04,-r*.25);ctx.lineTo(-r*.48,r*.02);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#171a23';ctx.beginPath();ctx.moveTo(r*.16,-r*.1);ctx.lineTo(r*.72,-r*.42);ctx.lineTo(r*.65,r*.24);ctx.lineTo(r*.18,r*.65);ctx.lineTo(-r*.12,r*.36);ctx.closePath();ctx.fill();ctx.restore();
+      for(var crater=0;crater<12;crater++){
+        var ca=crater*2.399,cr=r*(.16+(crater%4)*.13),cx=Math.cos(ca)*cr,cy=Math.sin(ca)*cr;
+        ctx.fillStyle='rgba(8,9,15,.48)';ctx.beginPath();ctx.ellipse(cx,cy,r*.105,r*.067,ca,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(193,151,116,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx-r*.012,cy-r*.012,r*.09,Math.PI*1.05,Math.PI*1.85);ctx.stroke();
+      }
+      if(cracked){
+        ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ff9d45';ctx.shadowBlur=22;ctx.strokeStyle='#ffe0a0';ctx.lineWidth=Math.max(4,r*.035);
+        ctx.beginPath();ctx.moveTo(-r*.72,-r*.28);ctx.lineTo(-r*.28,-r*.04);ctx.lineTo(-r*.38,r*.34);ctx.lineTo(0,r*.16);ctx.lineTo(r*.2,r*.65);
+        ctx.moveTo(r*.2,-r*.7);ctx.lineTo(r*.05,-r*.25);ctx.lineTo(r*.48,-r*.02);ctx.lineTo(r*.34,r*.4);
+        ctx.moveTo(-r*.08,-r*.08);ctx.lineTo(-r*.42,-r*.48);ctx.stroke();ctx.restore();
+      }
+      ctx.restore();
+    }
     // 第一颗陨石：先从云层高速俯冲，撞击后停在山谷深处。
     var firstFall=Math.max(0,Math.min(1,(t-.52)/.48)),firstY=80+firstFall*675;
     if(t>.52&&t<3.9){meteor(360,firstY,116,Math.min(1,(t-.52)*2),t>=3.05,Math.sin(t*1.7)*.025);}
