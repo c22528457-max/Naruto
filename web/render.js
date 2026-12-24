@@ -1253,12 +1253,27 @@
     // 第一颗陨石：先从云层高速俯冲，撞击后停在山谷深处。
     var firstFall=Math.max(0,Math.min(1,(t-.52)/.48)),firstY=80+firstFall*675;
     if(t>.52&&t<3.9){meteor(360,firstY,116,Math.min(1,(t-.52)*2),t>=3.05,Math.sin(t*1.7)*.025);}
-    // 第二颗从后上方进入，尺寸为第一颗的 1.2 倍；两颗都比初稿明显放大。
-    var secondFall=Math.max(0,Math.min(1,(t-1.88)/.82)),secondY=-115+secondFall*775;
-    if(t>1.88&&t<3.82){meteor(414,secondY,139,Math.min(1,(t-1.88)*2),false,-.035);}
-    // 两颗陨石相撞后的裂纹、熔岩光与爆炸碎片。
-    if(t>=2.7&&t<3.78){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,196,112,'+Math.min(.95,(t-2.7)*1.7)+')';ctx.lineWidth=7;ctx.shadowColor='#ff8a32';ctx.shadowBlur=24;ctx.beginPath();ctx.moveTo(360,585);ctx.lineTo(325,625);ctx.lineTo(355,665);ctx.lineTo(315,708);ctx.moveTo(390,600);ctx.lineTo(425,645);ctx.lineTo(400,690);ctx.lineTo(445,725);ctx.stroke();ctx.restore();}
-    if(t>=3.58){var ep=Math.min(1,(t-3.58)/.78),er=100+ep*490;ctx.save();ctx.globalCompositeOperation='lighter';var eg=ctx.createRadialGradient(360,720,12,360,720,er);eg.addColorStop(0,'rgba(255,255,235,'+(1-ep*.55)+')');eg.addColorStop(.2,'rgba(255,190,100,'+(1-ep*.4)+')');eg.addColorStop(.55,'rgba(245,75,32,'+(1-ep*.65)+')');eg.addColorStop(1,'rgba(80,25,35,0)');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(360,720,er,0,Math.PI*2);ctx.fill();for(var shard=0;shard<26;shard++){var sa=shard*2.399,sd=er*(.45+(.3*Math.sin(shard*4)));ctx.strokeStyle='rgba(255,190,112,'+(.8*(1-ep*.55))+')';ctx.lineWidth=3+(shard%4);ctx.beginPath();ctx.moveTo(360+Math.cos(sa)*sd*.25,720+Math.sin(sa)*sd*.25);ctx.lineTo(360+Math.cos(sa)*sd,720+Math.sin(sa)*sd);ctx.stroke();}ctx.restore();ctx.fillStyle='rgba(31,27,37,'+Math.min(.72,ep*.78)+')';ctx.beginPath();ctx.ellipse(360,715,er*.92,er*.42,0,0,Math.PI*2);ctx.fill();}
+    // 第二颗从画面右后上方斜向俯冲，末段收束到第一颗陨石中心，形成明确的追撞轨迹。
+    var secondFall=Math.max(0,Math.min(1,(t-1.88)/.82));
+    var secondEase=secondFall*secondFall*(3-2*secondFall);
+    var secondX=520-160*secondEase,secondY=-115+secondFall*775;
+    if(t>1.88&&t<3.58){meteor(secondX,secondY,139,Math.min(1,(t-1.88)*2),false,-.12+secondFall*.085);}
+    // 撞击后裂纹由中心向外扩散；冲击波与岩屑在爆炸前短暂喷出。
+    if(t>=2.70&&t<3.78){
+      var impact=Math.min(1,(t-2.70)/.42),fracture=Math.min(1,(t-2.82)/.58);
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      ctx.strokeStyle='rgba(255,210,142,'+(.25+.72*impact)+')';ctx.lineWidth=5+fracture*5;ctx.shadowColor='#ff8a32';ctx.shadowBlur=18+fracture*20;
+      ctx.beginPath();
+      ctx.moveTo(360,625);ctx.lineTo(338,650);ctx.lineTo(354,675);ctx.lineTo(326,705);
+      ctx.moveTo(375,632);ctx.lineTo(397,655);ctx.lineTo(382,681);ctx.lineTo(410,710);
+      ctx.moveTo(360,668);ctx.lineTo(345,690);ctx.lineTo(360,716);ctx.lineTo(350,739);
+      ctx.moveTo(368,668);ctx.lineTo(386,690);ctx.lineTo(375,715);ctx.stroke();
+      for(var ring=0;ring<3;ring++){var rp=Math.max(0,Math.min(1,(t-2.72-ring*.075)/.62));ctx.strokeStyle='rgba(255,156,83,'+((1-rp)*.72)+')';ctx.lineWidth=5-ring;ctx.beginPath();ctx.ellipse(360,720,35+rp*(180+ring*42),13+rp*(58+ring*12),0,0,Math.PI*2);ctx.stroke();}
+      // 碎岩从撞击点向外飞散，随后被最终爆炸吞没。
+      for(var debris=0;debris<18;debris++){var da=debris*2.399,dp=Math.max(0,Math.min(1,(t-2.92)/.62)),dd=dp*(35+(debris%6)*15);ctx.save();ctx.translate(360+Math.cos(da)*dd,700+Math.sin(da)*dd*.62);ctx.rotate(da+dp*1.8);ctx.fillStyle='rgba(255,'+(105+(debris%4)*28)+', '+(48+(debris%3)*20)+','+(1-dp*.25)+')';ctx.beginPath();ctx.moveTo(-5,-8);ctx.lineTo(8,-4);ctx.lineTo(5,9);ctx.lineTo(-7,5);ctx.closePath();ctx.fill();ctx.restore();}
+      ctx.restore();
+    }
+    if(t>=3.58){var ep=Math.min(1,(t-3.58)/.78),er=100+ep*490;ctx.save();ctx.globalCompositeOperation='lighter';var eg=ctx.createRadialGradient(360,720,12,360,720,er);eg.addColorStop(0,'rgba(255,255,235,'+(1-ep*.55)+')');eg.addColorStop(.2,'rgba(255,190,100,'+(1-ep*.4)+')');eg.addColorStop(.55,'rgba(245,75,32,'+(1-ep*.65)+')');eg.addColorStop(1,'rgba(80,25,35,0)');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(360,720,er,0,Math.PI*2);ctx.fill();for(var shard=0;shard<34;shard++){var sa=shard*2.399,sd=er*(.38+(.42*Math.sin(shard*4)));ctx.strokeStyle='rgba(255,190,112,'+(.9*(1-ep*.55))+')';ctx.lineWidth=3+(shard%5);ctx.beginPath();ctx.moveTo(360+Math.cos(sa)*sd*.18,720+Math.sin(sa)*sd*.18);ctx.lineTo(360+Math.cos(sa)*sd,720+Math.sin(sa)*sd);ctx.stroke();}ctx.restore();ctx.fillStyle='rgba(31,27,37,'+Math.min(.72,ep*.78)+')';ctx.beginPath();ctx.ellipse(360,715,er*.92,er*.42,0,0,Math.PI*2);ctx.fill();}
     // 冲击时的镜头震动与白热闪光，限制在爆点阶段避免持续遮蔽画面。
     if(t>3.58&&t<4.0){ctx.fillStyle='rgba(255,245,220,'+(1-(t-3.58)/.42)*.68+')';ctx.fillRect(0,0,W,H);}
     ctx.restore();
