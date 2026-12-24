@@ -245,6 +245,7 @@
       victory: false,
       orbId: 1,
       orbs: [],                 // 经验球：{id,x,y,v}
+      bloodPacks: [], bloodPackTimer: randRange(8, 14), bloodPackEmergencyUsed: false, bloodPackId: 1,
       xp: 0, xpNext: 12,        // 经验与升级门槛
       level: 1,
       upgrades: {},             // 技能强化等级：{skillId: n}
@@ -486,6 +487,7 @@
       var u = UPGRADES[i];
       if (u.hero && u.hero !== g.hero) continue;
       if (g.hero === 'madara' && (u.id === 'skrad' || u.id === 'multi')) continue;
+      if (u.id === 'multi' && g.hero !== 'naruto' && g.hero !== 'sasuke') continue;
       if ((g.upgrades[u.id] || 0) < u.max) pool.push(u);
     }
     if (SHADOW_UPGRADE && g.hero === SHADOW_UPGRADE.hero &&
@@ -551,6 +553,26 @@
         id: g.orbId++, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r,
         v: Math.max(1, Math.round(amount / n)), t: 0, bob: Math.random() * 6.28
       });
+    }
+  }
+
+  function spawnBloodPack(g, emergency) {
+    if (!g.bloodPacks) g.bloodPacks = [];
+    var a = Math.random() * Math.PI * 2, d = emergency ? randRange(90,190) : randRange(180,360);
+    g.bloodPacks.push({id:g.bloodPackId++,x:g.player.x+Math.cos(a)*d,y:g.player.y+Math.sin(a)*d,t:0,emergency:!!emergency});
+    if(g.bloodPacks.length>8)g.bloodPacks.shift();
+    if(emergency)setBanner(g,'附近出现紧急血包！',1.5,'info');
+  }
+  function updateBloodPacks(g,dt) {
+    if(!g.bloodPacks)g.bloodPacks=[];
+    var p=g.player;
+    if(p.hp<p.maxHp*.2){if(!g.bloodPackEmergencyUsed){spawnBloodPack(g,true);g.bloodPackEmergencyUsed=true;}}
+    else g.bloodPackEmergencyUsed=false;
+    g.bloodPackTimer=(g.bloodPackTimer||0)-dt;
+    if(g.bloodPackTimer<=0){g.bloodPackTimer=randRange(8,14);if(g.bloodPacks.length<5&&Math.random()<.12)spawnBloodPack(g,false);}
+    for(var i=g.bloodPacks.length-1;i>=0;i--){var b=g.bloodPacks[i];b.t+=dt;var dx=p.x-b.x,dy=p.y-b.y;
+      if(dx*dx+dy*dy<=34*34&&p.hp<p.maxHp){p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.1);g.bloodPacks.splice(i,1);g.effects.push({type:'blood_heal',x:p.x,y:p.y,t:.5,ttl:.5});setBanner(g,'血包恢复 10% 生命值',1.2,'good');}
+      else if(b.t>90)g.bloodPacks.splice(i,1);
     }
   }
 
@@ -791,14 +813,14 @@
       clearMinionsNear(g, range, multi);
     } else if (style === 'punch') {
       // 樱：怪力拳 — 打最近的 2 个
-      var hits2 = cand.slice(0, 1 + multi);
+      var hits2 = cand;
       g.effects.push({ type: 'punch', x: g.player.x, y: g.player.y, t: 0.2, ttl: 0.2, color: '#ff9ec4' });
       for (var k = hits2.length - 1; k >= 0; k--) damageEnemy(g, hits2[k].i, dmg * 1.15);
       clearMinionsNear(g, range, 1 + multi);
     } else if (style === 'wood') {
       // 柱间：木遁·树根刺 — 小范围 AoE（多打 count 个最近的）
       g.effects.push({ type: 'wood', x: g.player.x, y: g.player.y, r: range * 0.75, t: 0.28, ttl: 0.28, color: '#5da66c' });
-      var hitsW = cand.slice(0, Math.max(1, multi));
+      var hitsW = cand.filter(function (hit) { return hit.d < range * 0.75; });
       for (var w = hitsW.length - 1; w >= 0; w--) {
         if (hitsW[w].d < range * 0.75) damageEnemy(g, hitsW[w].i, dmg * 1.05);
       }
@@ -858,14 +880,14 @@
 
   function sakuraAttackNow(g) {
     if (g.attackCd > 0 || g.mode !== 'play' || g.choosing) return false;
-    var targets = findSakuraTargets(g, Math.max(1, g.attackMulti || 1));
+    var targets = findSakuraTargets(g, 1);
     if (!targets.length) return false;
     return sakuraAttack(g, targets[0], targets);
   }
 
   function sakuraAttack(g, tgt, targets) {
     var baseDmg = g.attackDmg || 30;
-    var multi = Math.max(1, g.attackMulti || 1);
+    var multi = 1;
     if (!targets || !targets.length) targets = [tgt];
     g.attackCd = g.attackCdMax || CONFIG.ATTACK_CD;   // 蓄力后的攻击间隔仍是正常攻速
 
@@ -879,9 +901,9 @@
       g.sakuraCharge = 0;
       g.effects.push({ type: 'punch', x: g.player.x, y: g.player.y, t: 0.2, ttl: 0.2, color: '#ff9ec4' });
       var punchList = [];
-      for (var pt = 0; pt < targets.length && punchList.length < multi; pt++) {
-        var pe = targets[pt];
-        if (dist(pe, g.player) - pe.radius <= sakuraPunchRange(g)) punchList.push(pe);
+      for (var pt = 0; pt < g.enemies.length; pt++) {
+        var pe = g.enemies[pt];
+        if (isEnemyTargetable(pe) && dist(pe, g.player) - pe.radius <= sakuraPunchRange(g)) punchList.push(pe);
       }
       if (!punchList.length) punchList.push(tgt);
       var directIds = {};
@@ -897,7 +919,7 @@
     // 苦无不吃蓄力、不触发范围伤害、也不消耗已蓄的拳头怒气：
     // 伤害始终为基础攻击力；多重攻击会朝最近的 multi 个目标各投一支苦无。
     var assignTargets = targets.length > 1;   // 多重苦无各追踪自己的目标，避免两发都打在最近目标身上
-    for (var kt = 0; kt < targets.length && kt < multi; kt++) {
+    for (var kt = 0; kt < 1; kt++) {
       var ke = targets[kt];
       var dx = ke.x - g.player.x, dy = ke.y - g.player.y;
       var len = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -1753,6 +1775,7 @@
 
     updatePlayer(g, dt);
     if (g.mode !== 'play') return;
+    updateBloodPacks(g, dt);
     updateMadaraMini(g, dt);
     updateMadaraMeteor(g, dt);
     if (g.mode !== 'play') return;
