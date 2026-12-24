@@ -255,6 +255,43 @@ jobs:
           console.log('v4.2.0 blood pack, melee AOE, home and low HP UI checks passed');
           NODE
 
+      - name: Validate v4.2.1 summon kill attribution and emergency blood pack
+        run: |
+          node --check web/core.js
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const C = require('./web/core.js');
+          const g = C.createGame('naruto');
+          const cam = C.camera(g), vw = 720 / 1.35, vh = (1280 - 172) / 1.35;
+          g.player.hp = 19; g.bloodPackTimer = 999;
+          C.update(g, 0.01);
+          assert.equal(g.bloodPacks.length, 1, 'first critical-health crossing spawns one emergency pack');
+          const pack = g.bloodPacks[0];
+          assert.ok(pack.emergency);
+          assert.ok(pack.x >= cam.x + 36 && pack.x <= cam.x + vw - 36, 'emergency pack must be horizontally visible');
+          assert.ok(pack.y >= cam.y + 36 && pack.y <= cam.y + vh - 36, 'emergency pack must be vertically visible');
+          g.bloodPacks.length = 0; g.player.hp = 50; C.update(g, 0.01);
+          g.player.hp = 19; C.update(g, 0.01);
+          assert.equal(g.bloodPacks.length, 0, 'emergency pack must never respawn after the first trigger');
+          const contact = C.createGame('naruto');
+          contact.player.hp = 1;
+          contact.enemies = [{id:991,x:contact.player.x,y:contact.player.y,radius:24,hp:100,maxHp:100,speed:0,kind:'summon',summon:8,dmg:5,attackCd:0}];
+          C.update(contact,0.01);
+          assert.equal(contact.killerName,'通灵兽螃蟹');
+          assert.equal(contact.deathMessage,'你被通灵兽螃蟹击杀');
+          const ranged = C.createGame('naruto');
+          ranged.player.hp = 1;
+          ranged.projectiles = [{kind:'crab_shot',x:ranged.player.x,y:ranged.player.y,vx:0,vy:0,traveled:0,range:300,radius:9,damage:5,ownerName:'通灵兽螃蟹'}];
+          C.update(ranged,0.01);
+          assert.equal(ranged.killerName,'通灵兽螃蟹','crab ranged attack keeps its source name');
+          const rhino = C.createGame('naruto');
+          rhino.player.hp=1;
+          rhino.enemies=[{id:992,x:rhino.player.x,y:rhino.player.y,radius:30,hp:100,maxHp:100,speed:0,kind:'summon',summon:5,dmg:5,attackCd:0}];
+          C.update(rhino,0.01);
+          assert.equal(rhino.killerName,'通灵兽犀牛');
+          console.log('v4.2.1 summon attribution and one-time visible blood pack checks passed');
+          NODE
+
       - name: Prepare web assets
         run: |
           mkdir -p android/app/src/main/assets
@@ -293,7 +330,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v4.2.0-apk
+          name: 忍界生存战版本整合-v4.2.1-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -311,7 +348,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v4.2.0.apk"
+          path = "releases/naruto-v4.2.1.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -324,7 +361,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v4.2.0 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v4.2.1 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
