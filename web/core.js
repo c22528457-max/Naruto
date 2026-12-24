@@ -1778,6 +1778,8 @@
     g.hitFlash = Math.max(0, g.hitFlash - dt);
     g.screenShake = Math.max(0, (g.screenShake || 0) - dt);
     g.screenFlash = Math.max(0, (g.screenFlash || 0) - dt);
+    // 斑天碍震星爆炸白闪必须随时间衰减，避免奥义结束后残留白屏。
+    g.madaraMeteorFlash = Math.max(0, (g.madaraMeteorFlash || 0) - dt);
     g.intermission = Math.max(0, g.intermission - dt);
     if (g.banner.t > 0) g.banner.t = Math.max(0, g.banner.t - dt);
     // 奥义全屏演出 + 三下震屏节奏（先于其它逻辑推进，保证第一下立刻生效）
