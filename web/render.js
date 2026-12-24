@@ -1210,22 +1210,24 @@
     // 漫画式标题框从左侧高速切入，停留后淡出。
     var titleIn=Math.max(0,Math.min(1,(t-.08)/.42)),titleOut=t>3.7?Math.max(0,1-(t-3.7)/.55):1;
     if(titleIn>0&&titleOut>0){ctx.save();ctx.globalAlpha=titleOut;var tx=-270+Math.pow(titleIn,0.55)*292;ctx.translate(tx,0);ctx.rotate(-.035);ctx.fillStyle='#f1e9d9';ctx.strokeStyle='#17131c';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(22,255);ctx.lineTo(270,225);ctx.lineTo(248,430);ctx.lineTo(208,402);ctx.lineTo(175,454);ctx.lineTo(151,405);ctx.lineTo(26,425);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#8c1f2d';ctx.font='900 55px sans-serif';ctx.textAlign='center';ctx.shadowColor='#32151b';ctx.shadowBlur=8;ctx.fillText('天碍震星',145,340);ctx.restore();}
-    function meteor(x,y,r,alpha,cracked,rotation){
+    function meteor(x,y,r,alpha,cracked,rotation,trailScale){
       ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rotation||0);
       // 陨石高速下坠的火焰尾迹：尾部始终朝向上方，不遮挡斑的主体。
       ctx.save();ctx.globalCompositeOperation='lighter';
+      trailScale=trailScale===undefined?1:trailScale;
       for(var trail=0;trail<9;trail++){
-        var tx=(trail-4)*r*.105,ty=-r*(.72+trail*.19);
-        var tw=r*(.10+(trail%3)*.025),th=r*(.34+(trail%4)*.08);
+        var tx=(trail-4)*r*.105*trailScale,ty=-r*(.72+trail*.19)*trailScale;
+        var tw=r*(.10+(trail%3)*.025)*trailScale,th=r*(.34+(trail%4)*.08)*trailScale;
         var tg=ctx.createLinearGradient(tx,ty+th,tx,ty-th*.18);
         tg.addColorStop(0,'rgba(255,92,28,0)');
         tg.addColorStop(.52,'rgba(255,126,48,.22)');
         tg.addColorStop(1,'rgba(255,226,157,.72)');
         ctx.fillStyle=tg;ctx.beginPath();ctx.ellipse(tx,ty,tw,th,.04*(trail-4),0,Math.PI*2);ctx.fill();
       }
-      var aura=ctx.createRadialGradient(0,0,r*.18,0,0,r*1.9);
+      var auraRadius=r*1.9*trailScale;
+      var aura=ctx.createRadialGradient(0,0,r*.18*trailScale,0,0,auraRadius);
       aura.addColorStop(0,'rgba(255,143,62,.62)');aura.addColorStop(.48,'rgba(255,92,29,.2)');aura.addColorStop(1,'rgba(255,85,20,0)');
-      ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,r*1.9,0,Math.PI*2);ctx.fill();ctx.restore();
+      ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,auraRadius,0,Math.PI*2);ctx.fill();ctx.restore();
       // 不规则岩体与分面高光，避免圆球感。
       var pts=[];
       for(var k=0;k<18;k++){var a=k*Math.PI/9,rr=r*(.83+.105*Math.sin(k*4.71)+.035*Math.cos(k*8.13));pts.push([Math.cos(a)*rr,Math.sin(a)*rr]);}
@@ -1250,15 +1252,14 @@
       }
       ctx.restore();
     }
-    // 第一颗陨石：先从云层高速俯冲，撞击后停在山谷深处。
+    // 第一颗陨石：从屏幕正上方垂直落下，直径为屏幕宽度的三分之一。
     var firstFall=Math.max(0,Math.min(1,(t-.52)/.48)),firstY=80+firstFall*675;
-    if(t>.52&&t<3.9){meteor(360,firstY,116,Math.min(1,(t-.52)*2),t>=3.05,Math.sin(t*1.7)*.025);}
-    // 第二颗从画面右后上方斜向俯冲，末段收束到第一颗陨石中心，形成明确的追撞轨迹。
-    // Compatibility marker for the existing cinematic regression check: meteor(414,secondY,139
+    if(t>.52&&t<3.9){meteor(360,firstY,120,Math.min(1,(t-.52)*2),t>=3.05,0);}
+    // 第二颗陨石：直径略大于屏幕宽度，初始只露出圆形最底部五分之一，再沿正上方垂直下坠。
+    // 半径 390，初始中心 y=-234，底缘 y=156，恰好露出直径的五分之一。
     var secondFall=Math.max(0,Math.min(1,(t-1.88)/.82));
-    var secondEase=secondFall*secondFall*(3-2*secondFall);
-    var secondX=520-160*secondEase,secondY=-115+secondFall*775;
-    if(t>1.88&&t<3.58){meteor(secondX,secondY,139,Math.min(1,(t-1.88)*2),false,-.12+secondFall*.085);}
+    var secondY=-234+secondFall*989;
+    if(t>1.88&&t<3.58){meteor(360,secondY,390,Math.min(1,(t-1.88)*2),false,0,.28);}
     // 撞击后裂纹由中心向外扩散；冲击波与岩屑在爆炸前短暂喷出。
     if(t>=2.70&&t<3.78){
       var impact=Math.min(1,(t-2.70)/.42),fracture=Math.min(1,(t-2.82)/.58);
