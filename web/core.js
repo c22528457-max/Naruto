@@ -152,7 +152,7 @@
   var SUMMON_SPRITES = SUMMONS.map(function (s) { return s.sprite; });
 
   var LEVELS = [
-    { id: 1, name: '佩恩六道', desc: '每分钟迎战一名佩恩，击败畜生道后天道佩恩降临', unlock: true }
+    { id: 1, name: '佩恩入侵', desc: '佩恩六道袭击木叶，鸣人归来迎战', unlock: true }
   ];
 
   var HERO_SPRITES = {
