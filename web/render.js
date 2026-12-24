@@ -1212,7 +1212,7 @@
     if(titleIn>0&&titleOut>0){ctx.save();ctx.globalAlpha=titleOut;var tx=-270+Math.pow(titleIn,0.55)*292;ctx.translate(tx,0);ctx.rotate(-.035);ctx.fillStyle='#f1e9d9';ctx.strokeStyle='#17131c';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(22,255);ctx.lineTo(270,225);ctx.lineTo(248,430);ctx.lineTo(208,402);ctx.lineTo(175,454);ctx.lineTo(151,405);ctx.lineTo(26,425);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#8c1f2d';ctx.font='900 55px sans-serif';ctx.textAlign='center';ctx.shadowColor='#32151b';ctx.shadowBlur=8;ctx.fillText('天碍震星',145,340);ctx.restore();}
     function meteor(x,y,r,alpha,cracked,rotation,trailScale){
       ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rotation||0);
-      // 陨石高速下坠的火焰尾迹：尾部始终朝向上方，不遮挡斑的主体。
+      // 圆形陨石的火焰尾迹，始终朝上。
       ctx.save();ctx.globalCompositeOperation='lighter';
       trailScale=trailScale===undefined?1:trailScale;
       for(var trail=0;trail<9;trail++){
@@ -1228,38 +1228,59 @@
       var aura=ctx.createRadialGradient(0,0,r*.18*trailScale,0,0,auraRadius);
       aura.addColorStop(0,'rgba(255,143,62,.62)');aura.addColorStop(.48,'rgba(255,92,29,.2)');aura.addColorStop(1,'rgba(255,85,20,0)');
       ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,auraRadius,0,Math.PI*2);ctx.fill();ctx.restore();
-      // 不规则岩体与分面高光，避免圆球感。
-      var pts=[];
-      for(var k=0;k<18;k++){var a=k*Math.PI/9,rr=r*(.83+.105*Math.sin(k*4.71)+.035*Math.cos(k*8.13));pts.push([Math.cos(a)*rr,Math.sin(a)*rr]);}
-      var rg=ctx.createRadialGradient(-r*.38,-r*.48,r*.06,r*.05,r*.08,r*1.2);
-      rg.addColorStop(0,'#a18a78');rg.addColorStop(.22,'#716052');rg.addColorStop(.58,'#40363a');rg.addColorStop(.86,'#24232c');rg.addColorStop(1,'#10121b');
-      ctx.fillStyle=rg;ctx.strokeStyle='#b47a55';ctx.lineWidth=Math.max(4,r*.035);ctx.beginPath();
-      for(var p=0;p<pts.length;p++){if(!p)ctx.moveTo(pts[p][0],pts[p][1]);else ctx.lineTo(pts[p][0],pts[p][1]);}
-      ctx.closePath();ctx.fill();ctx.stroke();
-      // 岩层切面。
-      ctx.save();ctx.globalAlpha*=.52;ctx.fillStyle='#b59a7d';ctx.beginPath();ctx.moveTo(-r*.72,-r*.28);ctx.lineTo(-r*.32,-r*.78);ctx.lineTo(r*.12,-r*.69);ctx.lineTo(-r*.04,-r*.25);ctx.lineTo(-r*.48,r*.02);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#171a23';ctx.beginPath();ctx.moveTo(r*.16,-r*.1);ctx.lineTo(r*.72,-r*.42);ctx.lineTo(r*.65,r*.24);ctx.lineTo(r*.18,r*.65);ctx.lineTo(-r*.12,r*.36);ctx.closePath();ctx.fill();ctx.restore();
-      for(var crater=0;crater<12;crater++){
-        var ca=crater*2.399,cr=r*(.16+(crater%4)*.13),cx=Math.cos(ca)*cr,cy=Math.sin(ca)*cr;
-        ctx.fillStyle='rgba(8,9,15,.48)';ctx.beginPath();ctx.ellipse(cx,cy,r*.105,r*.067,ca,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='rgba(193,151,116,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx-r*.012,cy-r*.012,r*.09,Math.PI*1.05,Math.PI*1.85);ctx.stroke();
+      // 完整圆形岩体：球面明暗、环形岩层与陨坑，不再使用多边形轮廓。
+      var rg=ctx.createRadialGradient(-r*.34,-r*.42,r*.035,r*.08,r*.12,r*1.08);
+      rg.addColorStop(0,'#b7a08a');rg.addColorStop(.18,'#88705b');rg.addColorStop(.48,'#55463e');rg.addColorStop(.78,'#29252a');rg.addColorStop(1,'#10121b');
+      ctx.fillStyle=rg;ctx.strokeStyle='#c08a5c';ctx.lineWidth=Math.max(4,r*.025);
+      ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.save();ctx.beginPath();ctx.arc(0,0,r*.97,0,Math.PI*2);ctx.clip();
+      ctx.strokeStyle='rgba(205,166,128,.22)';ctx.lineWidth=Math.max(3,r*.018);
+      for(var band=0;band<4;band++){ctx.beginPath();ctx.ellipse(-r*.08,r*.05,r*(.42+band*.13),r*(.28+band*.14),-.35+band*.18,Math.PI*.08,Math.PI*1.78);ctx.stroke();}
+      for(var crater=0;crater<16;crater++){
+        var ca=crater*2.399,cr=r*(.16+(crater%5)*.12),cx=Math.cos(ca)*cr,cy=Math.sin(ca)*cr;
+        ctx.fillStyle='rgba(8,9,15,.5)';ctx.beginPath();ctx.ellipse(cx,cy,r*.075,r*.052,ca,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(211,171,132,.28)';ctx.lineWidth=Math.max(2,r*.009);ctx.beginPath();ctx.arc(cx-r*.012,cy-r*.012,r*.07,Math.PI*1.05,Math.PI*1.85);ctx.stroke();
       }
+      // 圆形岩体的放射裂纹。
       if(cracked){
-        ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ff9d45';ctx.shadowBlur=22;ctx.strokeStyle='#ffe0a0';ctx.lineWidth=Math.max(4,r*.035);
-        ctx.beginPath();ctx.moveTo(-r*.72,-r*.28);ctx.lineTo(-r*.28,-r*.04);ctx.lineTo(-r*.38,r*.34);ctx.lineTo(0,r*.16);ctx.lineTo(r*.2,r*.65);
-        ctx.moveTo(r*.2,-r*.7);ctx.lineTo(r*.05,-r*.25);ctx.lineTo(r*.48,-r*.02);ctx.lineTo(r*.34,r*.4);
-        ctx.moveTo(-r*.08,-r*.08);ctx.lineTo(-r*.42,-r*.48);ctx.stroke();ctx.restore();
+        ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ff9d45';ctx.shadowBlur=24;
+        ctx.strokeStyle='#ffe0a0';ctx.lineWidth=Math.max(4,r*.022);ctx.lineCap='round';ctx.beginPath();
+        for(var crack=0;crack<9;crack++){
+          var ca2=crack*Math.PI*2/9,ex=Math.cos(ca2)*r*.92,ey=Math.sin(ca2)*r*.92;
+          var mx2=Math.cos(ca2+.18)*r*.42,my2=Math.sin(ca2+.18)*r*.42;
+          ctx.moveTo(0,0);ctx.lineTo(mx2,my2);ctx.lineTo(ex,ey);
+          ctx.lineTo(Math.cos(ca2-.12)*r*.58,Math.sin(ca2-.12)*r*.58);
+        }
+        ctx.stroke();ctx.restore();
       }
       ctx.restore();
+      // 圆形外缘的热熔光边。
+      ctx.strokeStyle='rgba(255,164,91,.58)';ctx.lineWidth=Math.max(3,r*.012);
+      ctx.beginPath();ctx.arc(0,0,r*.985,-Math.PI*.88,Math.PI*.78);ctx.stroke();
+      ctx.restore();
     }
-    // 第一颗陨石：从屏幕正上方垂直落下，直径为屏幕宽度的三分之一。
+    // 第一颗陨石：半径从 120 增至 240，完整圆形垂直落下并停留在撞击位置。
     var firstFall=Math.max(0,Math.min(1,(t-.52)/.48)),firstY=80+firstFall*675;
-    if(t>.52&&t<3.9){meteor(360,firstY,120,Math.min(1,(t-.52)*2),t>=3.05,0);}
-    // 第二颗陨石：直径略大于屏幕宽度，初始只露出圆形最底部五分之一，再沿正上方垂直下坠。
-    // 半径 390，初始中心 y=-234，底缘 y=156，恰好露出直径的五分之一。
-    var secondFall=Math.max(0,Math.min(1,(t-1.88)/.82));
-    var secondY=-234+secondFall*989;
-    if(t>1.88&&t<3.58){meteor(360,secondY,390,Math.min(1,(t-1.88)*2),false,0,.28);}
+    var press=Math.max(0,Math.min(1,(t-2.65)/.40));
+    var smallY=firstY+press*150;
+    var crumble=Math.max(0,Math.min(1,(t-3.05)/.52));
+    if(t>.52&&t<3.62){meteor(360,smallY,240,Math.max(.04,1-crumble*.96),t>=2.65,0);}
+    // 小陨石被大陨石压裂后逐渐崩解：碎块向下挤出、向两侧散落并逐渐消失。
+    if(t>=2.78&&t<3.68){
+      var cp=Math.max(0,Math.min(1,(t-2.78)/.82));
+      for(var shard=0;shard<20;shard++){
+        var sa=shard*2.399,spread=cp*(24+(shard%5)*16),fall=cp*(18+(shard%6)*23);
+        var sx=360+Math.cos(sa)*spread,sy=smallY+Math.sin(sa)*spread*.72+fall;
+        ctx.save();ctx.globalAlpha=(1-cp*.88)*(.72+(shard%4)*.07);ctx.translate(sx,sy);ctx.rotate(sa+cp*2.4);
+        ctx.fillStyle=shard%3?'#695447':'#b18a68';ctx.strokeStyle='rgba(255,184,112,.72)';ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(-18,-10);ctx.lineTo(9,-21);ctx.lineTo(22,3);ctx.lineTo(2,19);ctx.lineTo(-20,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+      }
+    }
+    // 第二颗陨石：完整圆形，仍从正上方垂直落下；先压住小陨石，再继续砸向地面。
+    var secondApproach=Math.max(0,Math.min(1,(t-1.88)/.77));
+    var secondPress=Math.max(0,Math.min(1,(t-2.65)/1.0));
+    var secondY=-234+secondApproach*504+secondPress*485;
+    if(t>1.88&&t<3.78){meteor(360,secondY,390,Math.min(1,(t-1.88)*2),false,0,.28);}
     // 撞击后裂纹由中心向外扩散；冲击波与岩屑在爆炸前短暂喷出。
     if(t>=2.70&&t<3.78){
       var impact=Math.min(1,(t-2.70)/.42),fracture=Math.min(1,(t-2.82)/.58);
