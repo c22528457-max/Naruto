@@ -1217,7 +1217,7 @@
     var firstFall=Math.max(0,Math.min(1,(t-.52)/.72)),firstY=80+firstFall*675;
     if(t>.52&&t<3.9){meteor(360,firstY,116,Math.min(1,(t-.52)*2),t>=3.05,Math.sin(t*1.7)*.025);}
     // 第二颗从后上方进入，尺寸为第一颗的 1.2 倍；两颗都比初稿明显放大。
-    var secondFall=Math.max(0,Math.min(1,(t-1.88)/.82)),secondY=-115+secondFall*650;
+    var secondFall=Math.max(0,Math.min(1,(t-1.88)/.82)),secondY=-115+secondFall*775;
     if(t>1.88&&t<3.82){meteor(414,secondY,139,Math.min(1,(t-1.88)*2),false,-.035);}
     // 两颗陨石相撞后的裂纹、熔岩光与爆炸碎片。
     if(t>=2.7&&t<3.78){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,196,112,'+Math.min(.95,(t-2.7)*1.7)+')';ctx.lineWidth=7;ctx.shadowColor='#ff8a32';ctx.shadowBlur=24;ctx.beginPath();ctx.moveTo(360,585);ctx.lineTo(325,625);ctx.lineTo(355,665);ctx.lineTo(315,708);ctx.moveTo(390,600);ctx.lineTo(425,645);ctx.lineTo(400,690);ctx.lineTo(445,725);ctx.stroke();ctx.restore();}
