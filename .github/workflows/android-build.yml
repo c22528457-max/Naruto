@@ -81,9 +81,11 @@ jobs:
           assert.equal(C.playerSkill(ult), true);
           assert.ok(ult.madaraCinematic && ult.madaraCinematic.duration === 5.0);
           assert.ok(ult.effects.some(e => e.type === 'madara_cinematic_start'));
-          for (let i = 0; i < 100; i++) C.update(ult, 0.05);
-          assert.equal(ult.madaraCinematic, null, 'five-second cinematic must finish');
+          for (let i = 0; i < 76; i++) C.update(ult, 0.05);
           assert.ok(ult.effects.some(e => e.type === 'madara_meteor_impact'));
+          for (let i = 0; i < 24; i++) C.update(ult, 0.05);
+          assert.equal(ult.madaraCinematic, null, 'five-second cinematic must finish');
+          assert.equal(ult.madaraLastCinematicTicks, 5);
           const full = C.createGame('madara');
           assert.equal(C.activateMadaraSusanoo(full), true);
           assert.equal(full.madaraSusanooT, 10);
@@ -167,7 +169,7 @@ jobs:
           assert.equal(g.madaraMiniLock, 5.0);
           for (let i=0;i<100;i++) C.update(g,0.05);
           assert.equal(g.madaraCinematic,null);
-          assert.equal(g.effects.filter(e=>e.type==='madara_meteor_impact').length,3);
+          assert.equal(g.madaraLastCinematicTicks,5);
           console.log('Madara cinematic compatibility checks passed');
           NODE
 
