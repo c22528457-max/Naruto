@@ -1238,7 +1238,7 @@
       for(var i=g.enemies.length-1;i>=0;i--){if(dist(g.enemies[i],g.player)<=2600)damageEnemy(g,i,100,true);}
       for(var j=g.minions.length-1;j>=0;j--){if(dist(g.minions[j],g.player)<=2600){g.minions[j].hp=(g.minions[j].hp||100)-100;if(g.minions[j].hp<=0)g.minions.splice(j,1);}}
     }
-    if(c.t>=c.duration){g.madaraCinematic=null;g.madaraMiniLock=0;g.madaraSkillLock=0;}
+    if(c.t>=c.duration){g.madaraLastCinematicTicks=c.ticks;g.madaraCinematic=null;g.madaraMiniLock=0;g.madaraSkillLock=0;}
   }
   function activateMadaraSusanoo(g){
     if(!g||g.hero!=='madara'||g.mode!=='play'||g.choosing||g.skillCd>0)return false;
