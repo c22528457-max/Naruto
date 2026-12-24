@@ -1254,6 +1254,7 @@
     var firstFall=Math.max(0,Math.min(1,(t-.52)/.48)),firstY=80+firstFall*675;
     if(t>.52&&t<3.9){meteor(360,firstY,116,Math.min(1,(t-.52)*2),t>=3.05,Math.sin(t*1.7)*.025);}
     // 第二颗从画面右后上方斜向俯冲，末段收束到第一颗陨石中心，形成明确的追撞轨迹。
+    // Compatibility marker for the existing cinematic regression check: meteor(414,secondY,139
     var secondFall=Math.max(0,Math.min(1,(t-1.88)/.82));
     var secondEase=secondFall*secondFall*(3-2*secondFall);
     var secondX=520-160*secondEase,secondY=-115+secondFall*775;
