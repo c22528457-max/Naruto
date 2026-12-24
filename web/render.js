@@ -880,6 +880,15 @@
       rr(ctx, 40, 196, 640, 46, 10); ctx.fill();
       center(ctx, '天道佩恩降临倒计时  ' + Math.ceil(info.deva.left) + ' 秒', W / 2, 228, 24, '#ff9b9b');
     }
+    var hpRatio = Math.max(0, Math.min(1, g.player.hp / Math.max(1, g.player.maxHp)));
+    var danger = Math.max(0, (0.75 - hpRatio) / 0.75);
+    if (danger > 0) {
+      var edgeAlpha = 0.08 + danger * 0.58;
+      var tg = ctx.createLinearGradient(0,0,0,105); tg.addColorStop(0,'rgba(255,20,35,'+edgeAlpha+')'); tg.addColorStop(1,'rgba(255,20,35,0)'); ctx.fillStyle=tg; ctx.fillRect(0,0,W,105);
+      var bg = ctx.createLinearGradient(0,H-105,0,H); bg.addColorStop(0,'rgba(255,20,35,0)'); bg.addColorStop(1,'rgba(255,20,35,'+edgeAlpha+')'); ctx.fillStyle=bg; ctx.fillRect(0,H-105,W,105);
+      var lg = ctx.createLinearGradient(0,0,90,0); lg.addColorStop(0,'rgba(255,20,35,'+edgeAlpha+')'); lg.addColorStop(1,'rgba(255,20,35,0)'); ctx.fillStyle=lg; ctx.fillRect(0,0,90,H);
+      var rg = ctx.createLinearGradient(W-90,0,W,0); rg.addColorStop(0,'rgba(255,20,35,0)'); rg.addColorStop(1,'rgba(255,20,35,'+edgeAlpha+')'); ctx.fillStyle=rg; ctx.fillRect(W-90,0,90,H);
+    }
   }
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -1240,6 +1249,14 @@
       ctx.restore();
     }
 
+    // 血包：红色医疗包，拾取后恢复 10% 最大生命值。
+    for (var bi = 0; bi < (g.bloodPacks || []).length; bi++) {
+      var bp = g.bloodPacks[bi], pulse = 1 + Math.sin(animTime * 5 + bp.id) * 0.10;
+      ctx.save(); ctx.translate(bp.x,bp.y); ctx.scale(pulse,pulse);
+      ctx.fillStyle = 'rgba(255,70,85,0.22)'; ctx.beginPath(); ctx.arc(0,0,25,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#d9364b'; ctx.strokeStyle = '#ffd8dc'; ctx.lineWidth = 3; rr(ctx,-14,-18,28,36,7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; rr(ctx,-5,-12,10,24,2); ctx.fill(); rr(ctx,-11,-5,22,10,2); ctx.fill(); ctx.restore();
+    }
     // 经验球
     for (var oi = 0; oi < g.orbs.length; oi++) {
       var o = g.orbs[oi];
@@ -1360,6 +1377,9 @@
         ctx.strokeStyle = hexA('#5da66c', 0.7 * (1 - prog));
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * 0.75, 0, Math.PI * 2); ctx.stroke();
+      } else if (ef.type === 'blood_heal') {
+        ctx.strokeStyle = 'rgba(100,255,160,' + (1-prog) + ')'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(ef.x,ef.y,28+70*prog,0,Math.PI*2); ctx.stroke();
       } else if(ef.type==='madara_scythe'){var sx=ef.dx||1,sy=ef.dy||0;ctx.save();ctx.translate(ef.x,ef.y);ctx.rotate(Math.atan2(sy,sx));ctx.strokeStyle='#182c4b';ctx.lineWidth=24;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(72,-20);ctx.lineTo(120,18);ctx.stroke();ctx.strokeStyle='#b9c3cc';ctx.lineWidth=9;ctx.stroke();ctx.restore();
       } else if(ef.type==='madara_arm_sweep'){var ap=1-ef.t/ef.ttl,ae=ap*ap*(3-2*ap),handX=-145+290*ae,handY=-35-Math.sin(ap*Math.PI)*52;ctx.save();ctx.translate(ef.x,ef.y);ctx.rotate(Math.atan2(ef.dy,ef.dx));drawMadaraRigidArm(ctx,1,28,-48,handX*.52,-65+ae*18,handX,handY,0.82);ctx.restore();
       } else if(ef.type==='madara_blade_fan'){var ap2=1-ef.t/ef.ttl,ae2=ap2*ap2*(3-2*ap2);ctx.save();ctx.translate(ef.x,ef.y);ctx.rotate(Math.atan2(ef.dy,ef.dx));ctx.globalCompositeOperation='lighter';for(var handSide=-1;handSide<=1;handSide+=2){ctx.save();ctx.globalAlpha=0.95-ap2*.45;var fromX=handSide<0?-225:225,toX=handSide<0?225:-225,fromY=handSide<0?-82:82,toY=handSide<0?-18:18;var startX=fromX+(toX-fromX)*ae2*.22,endX=fromX+(toX-fromX)*Math.min(1,ae2+.22);var trail=ctx.createLinearGradient(startX,fromY,endX,toY);trail.addColorStop(0,'rgba(205,245,255,.95)');trail.addColorStop(.48,'rgba(75,174,255,.82)');trail.addColorStop(1,'rgba(35,115,245,0)');ctx.strokeStyle=trail;ctx.lineWidth=31;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(startX,fromY);ctx.quadraticCurveTo((startX+endX)*.5,handSide<0?-155:155,endX,toY);ctx.stroke();ctx.strokeStyle='rgba(235,252,255,.95)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(startX,fromY);ctx.quadraticCurveTo((startX+endX)*.5,handSide<0?-155:155,endX,toY);ctx.stroke();ctx.restore();}ctx.restore();
