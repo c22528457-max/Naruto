@@ -292,6 +292,28 @@ jobs:
           console.log('v4.2.1 summon attribution and one-time visible blood pack checks passed');
           NODE
 
+      - name: Validate v4.2.2 Pain Invasion title and battle-start overlay
+        run: |
+          node --check web/core.js
+          node --check web/render.js
+          node --check web/main.js
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const core = fs.readFileSync('web/core.js','utf8');
+          const render = fs.readFileSync('web/render.js','utf8');
+          const main = fs.readFileSync('web/main.js','utf8');
+          assert.match(core, /name: '佩恩入侵', desc: '佩恩六道袭击木叶，鸣人归来迎战'/);
+          assert.doesNotMatch(render, /第一关：佩恩六道/);
+          assert.match(main, /function drawBattleStart/);
+          assert.match(main, /titleWord\('战斗'/);
+          assert.match(main, /titleWord\('开始'/);
+          assert.match(main, /state\.g\.banner = \{ text: '', t: 0/);
+          assert.match(main, /state\.g\.settings = gameSettings/);
+          assert.match(main, /if \(state\.screen === 'play'\) drawBattleStart\(ctx\)/);
+          console.log('v4.2.2 Pain Invasion UI checks passed');
+          NODE
+
       - name: Prepare web assets
         run: |
           mkdir -p android/app/src/main/assets
@@ -348,7 +370,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v4.2.1.apk"
+          path = "releases/naruto-v4.2.2.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -361,7 +383,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v4.2.1 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v4.2.2 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
