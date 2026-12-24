@@ -387,6 +387,18 @@ jobs:
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
-          with urllib.request.urlopen(req, timeout=120) as response:
-              print("APK published:", response.status, path)
+          for attempt in range(4):
+              try:
+                  with urllib.request.urlopen(req, timeout=120) as response:
+                      print("APK published:", response.status, path)
+                      break
+              except urllib.error.HTTPError as exc:
+                  if exc.code != 409 or attempt == 3:
+                      raise
+                  # Another build may have updated this same APK path; refresh SHA and retry.
+                  check = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(check, timeout=60) as response:
+                      latest = json.load(response).get("sha")
+                  body["sha"] = latest
+                  req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
           PY
