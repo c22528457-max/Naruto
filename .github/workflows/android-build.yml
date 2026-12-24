@@ -212,16 +212,47 @@ jobs:
           console.log('Madara v4.0.1 checks passed');
           NODE
 
-      - name: Validate pause menu and drag-to-cancel controls
+      - name: Validate v4.2.0 gameplay, pause menu and drag-to-cancel controls
         run: |
           node --check web/main.js
           node <<'NODE'
           const fs = require('node:fs');
           const src = fs.readFileSync('web/main.js','utf8');
-          for (const marker of ['function isSkillCancelPoint(p)', 'function drawSkillCancel(ctx)', '松开取消', '!isSkillCancelPoint(mup)', '!isSkillCancelPoint(up)', '!isSkillCancelPoint(p)', "state.screen = 'paused'", '重新开始本关']) {
+          for (const marker of ['function isSkillCancelPoint(p)', 'function drawSkillCancel(ctx)', '松开取消', '665,950', '!isSkillCancelPoint(mup)', '!isSkillCancelPoint(up)', '!isSkillCancelPoint(p)', "state.screen = 'paused'", '重新开始本关', '回到主页', '返回设置菜单']) {
             if (!src.includes(marker)) throw new Error('Missing pause/cancel behavior: ' + marker);
           }
           console.log('Pause menu and drag-to-cancel checks passed');
+          NODE
+
+      - name: Validate v4.2.0 blood packs, melee AOE and low HP UI
+        run: |
+          node --check web/core.js
+          node --check web/render.js
+          node --check web/main.js
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const C = require('./web/core.js');
+          const g = C.createGame('hashirama');
+          assert.ok(Array.isArray(g.bloodPacks));
+          g.player.hp = 19;
+          C.update(g, 0.05);
+          assert.equal(g.bloodPacks.length, 1, 'critical HP must spawn a nearby pack');
+          const pack = g.bloodPacks[0];
+          g.player.x = pack.x; g.player.y = pack.y; g.player.hp = 50;
+          C.update(g, 0.05);
+          assert.equal(g.player.hp, 60, 'blood pack heals 10% max HP');
+          assert.equal(g.bloodPacks.length, 0);
+          const aoe = C.createGame('hashirama');
+          aoe.enemies = [1,2,3,4].map((id,i)=>({id,x:aoe.player.x+40+i*20,y:aoe.player.y,radius:10,hp:1,maxHp:1,speed:0,kind:'test',color:'#fff'}));
+          assert.equal(C.playerAttack(aoe), true);
+          assert.equal(aoe.enemies.length, 0, 'Hashirama melee AOE hits all targets in radius');
+          assert.ok(!C.upgradePool(C.createGame('sakura')).some(u=>u.id==='multi'));
+          const main = require('node:fs').readFileSync('web/main.js','utf8');
+          const render = require('node:fs').readFileSync('web/render.js','utf8');
+          assert.ok(main.includes('回到主页') && main.includes('665,950'));
+          assert.ok(render.includes('g.bloodPacks'));
+          assert.ok(render.includes('var danger = Math.max'));
+          console.log('v4.2.0 blood pack, melee AOE, home and low HP UI checks passed');
           NODE
 
       - name: Prepare web assets
@@ -262,7 +293,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v4.1.0-apk
+          name: 忍界生存战版本整合-v4.2.0-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -280,7 +311,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v4.1.0.apk"
+          path = "releases/naruto-v4.2.0.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -293,7 +324,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v4.1.0 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v4.2.0 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
