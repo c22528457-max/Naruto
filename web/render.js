@@ -1682,8 +1682,9 @@
     }
     // 天碍震星撞击后的核爆式强光：先纯白过曝，再缓慢回落到暖白。
     if (g.hero === 'madara' && g.madaraMeteorFlash > 0) {
-      var blast = Math.min(1, g.madaraMeteorFlash / 0.85);
-      var blastAlpha = Math.min(0.995, Math.pow(blast, 0.42) * 1.08);
+      var blast = Math.min(1, g.madaraMeteorFlash / 0.22);
+      // 爆炸只保留短促强光，随后快速淡出，不再持续覆盖整个战场。
+      var blastAlpha = Math.min(0.72, Math.pow(blast, 0.72) * 0.72);
       ctx.fillStyle = 'rgba(255,255,255,' + blastAlpha.toFixed(3) + ')';
       ctx.fillRect(0, CFG.HUD_H, W, H - CFG.HUD_H);
     }
