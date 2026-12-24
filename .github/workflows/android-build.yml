@@ -299,7 +299,7 @@ jobs:
           console.log('v4.2.7 Pain Invasion UI checks passed');
           NODE
 
-      - name: Validate v4.2.7 Madara cinematic and Naruto clone lifetime
+      - name: Validate v4.2.8 Madara meteor crush and Naruto clone lifetime
         run: |
           node --check web/core.js
           node --check web/render.js
@@ -322,10 +322,12 @@ jobs:
           assert.equal(n.shadowClones.length,0,'shadow clones expire after five seconds');
           const r = require('node:fs').readFileSync('web/render.js','utf8');
           assert.ok(r.includes('function drawMadaraCinematic'));
-          assert.ok(r.includes('meteor(360,firstY,120'), 'first meteor is one-third screen width and vertical');
-          assert.ok(r.includes('var secondY=-234+secondFall*989'), 'second meteor descends vertically from the top');
-          assert.ok(r.includes('meteor(360,secondY,390'), 'second meteor fills the screen width');
-          assert.ok(r.includes('meteor(360,secondY,390,Math.min(1,(t-1.88)*2),false,0,.28)'), 'giant meteor uses a restrained vertical trail');
+          assert.ok(r.includes('meteor(360,smallY,240'), 'first meteor radius is doubled and remains vertical');
+          assert.ok(r.includes('var secondY=-234+secondApproach*504+secondPress*485'), 'second meteor presses down after its vertical approach');
+          assert.ok(r.includes('meteor(360,secondY,390'), 'second meteor remains a full-width circular rock');
+          assert.ok(r.includes('ctx.arc(0,0,r,0,Math.PI*2)'), 'both meteors use circular outlines');
+          assert.ok(r.includes('var crumble=Math.max(0,Math.min(1,(t-3.05)/.52))'), 'small meteor crumbles gradually after being crushed');
+          assert.ok(r.includes('for(var shard=0;shard<20;shard++)'), 'small meteor breaks into falling fragments');
           assert.ok(r.includes('天碍震星'));
           console.log('v4.2.7 cinematic and clone lifetime checks passed');
           NODE
@@ -368,7 +370,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 忍界生存战版本整合-v4.2.7-apk
+          name: 忍界生存战版本整合-v4.2.8-apk
           path: |
             android/app/build/outputs/apk/debug/*.apk
             **/outputs/apk/debug/*.apk
@@ -386,7 +388,7 @@ jobs:
           import base64, json, os, urllib.request, urllib.error
           token = os.environ["GH_TOKEN"]
           repo = "c22528457-max/Naruto"
-          path = "releases/naruto-v4.2.7.apk"
+          path = "releases/naruto-v4.2.8.apk"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
           headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "ci"}
           existing_sha = None
@@ -399,7 +401,7 @@ jobs:
                   raise
           with open(os.environ["APK_PATH"], "rb") as apk:
               data = apk.read()
-          body = {"message": "CI: publish v4.2.7 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
+          body = {"message": "CI: publish v4.2.8 APK", "content": base64.b64encode(data).decode(), "branch": "main"}
           if existing_sha:
               body["sha"] = existing_sha
           req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
