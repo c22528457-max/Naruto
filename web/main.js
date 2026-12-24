@@ -160,7 +160,8 @@
         if (p.x >= 190 && p.x <= 530 && p.y >= 430 && p.y <= 500) { gameSettings.screenShake = !gameSettings.screenShake; if(state.g) state.g.settings=gameSettings; return; }
         if (p.x >= 190 && p.x <= 280 && p.y >= 520 && p.y <= 590) { gameSettings.sensitivity = Math.max(0.6, +(gameSettings.sensitivity - 0.1).toFixed(1)); return; }
         if (p.x >= 440 && p.x <= 530 && p.y >= 520 && p.y <= 590) { gameSettings.sensitivity = Math.min(1.5, +(gameSettings.sensitivity + 0.1).toFixed(1)); return; }
-        if (p.x >= 180 && p.x <= 540 && p.y >= 640 && p.y <= 710) { state.pausePage = 'menu'; return; }
+        if (p.x >= 180 && p.x <= 540 && p.y >= 640 && p.y <= 700) { backToLevel(); return; }
+        if (p.x >= 180 && p.x <= 540 && p.y >= 710 && p.y <= 780) { state.pausePage = 'menu'; return; }
       } else if (state.pausePage === 'confirm') {
         if (p.x >= 180 && p.x <= 350 && p.y >= 570 && p.y <= 650) { startGame(state.hero); return; }
         if (p.x >= 370 && p.x <= 540 && p.y >= 570 && p.y <= 650) { state.pausePage = 'menu'; return; }
@@ -242,8 +243,8 @@
   }
 
   function isSkillCancelPoint(p) {
-    var dx = p.x - 360, dy = p.y - 270;
-    return dx * dx + dy * dy <= 92 * 92;
+    var dx = p.x - 665, dy = p.y - 950;
+    return dx * dx + dy * dy <= 44 * 44;
   }
   function updateSkillCancelPreview(p) {
     skillCancel.visible = true;
@@ -426,11 +427,11 @@
     ctx.fillStyle = skillCancel.hover ? 'rgba(220,55,55,.88)' : 'rgba(18,28,38,.86)';
     ctx.strokeStyle = skillCancel.hover ? '#fff0e8' : '#ff7777';
     ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(360,270,76,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(337,247); ctx.lineTo(383,293); ctx.moveTo(383,247); ctx.lineTo(337,293); ctx.stroke();
-    ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
-    ctx.fillText(skillCancel.hover ? '松开取消' : '拖到这里取消',360,370);
+    ctx.beginPath(); ctx.arc(665,950,40,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(653,938); ctx.lineTo(677,962); ctx.moveTo(677,938); ctx.lineTo(653,962); ctx.stroke();
+    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    ctx.fillText(skillCancel.hover ? '松开取消' : '取消',665,1008);
     ctx.restore();
   }
 
@@ -447,7 +448,8 @@
       drawRoundRect(190,520,90,70,'#263f4c','#8db5c6');drawRoundRect(440,520,90,70,'#263f4c','#8db5c6');
       ctx.font='bold 32px sans-serif';ctx.fillStyle='#fff';ctx.fillText('−',235,567);ctx.fillText('+',485,567);
       ctx.font='bold 20px sans-serif';ctx.fillText('摇杆灵敏度  '+gameSettings.sensitivity.toFixed(1),360,612);
-      btn(640,'返回');
+      btn(640,'回到主页');
+      btn(720,'返回设置菜单');
     } else {
       ctx.font='22px sans-serif';ctx.fillStyle='#d8e5e9';ctx.fillText('当前关卡进度和升级将会清空。',360,475);
       drawRoundRect(180,570,170,80,'#873f43','#e6a1a1');drawRoundRect(370,570,170,80,'#263f4c','#8db5c6');
