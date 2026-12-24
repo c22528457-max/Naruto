@@ -1234,6 +1234,8 @@
       ctx.fillStyle=rg;ctx.strokeStyle='#c08a5c';ctx.lineWidth=Math.max(4,r*.025);
       ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.stroke();
       ctx.save();ctx.beginPath();ctx.arc(0,0,r*.97,0,Math.PI*2);ctx.clip();
+      // 受压时球体逐渐被压扁，裂缝随压力从接触中心向外扩展。
+      var crackProgress=typeof cracked==='number'?Math.max(0,Math.min(1,cracked)):(cracked?1:0);
       ctx.strokeStyle='rgba(205,166,128,.22)';ctx.lineWidth=Math.max(3,r*.018);
       for(var band=0;band<4;band++){ctx.beginPath();ctx.ellipse(-r*.08,r*.05,r*(.42+band*.13),r*(.28+band*.14),-.35+band*.18,Math.PI*.08,Math.PI*1.78);ctx.stroke();}
       for(var crater=0;crater<16;crater++){
@@ -1242,16 +1244,22 @@
         ctx.strokeStyle='rgba(211,171,132,.28)';ctx.lineWidth=Math.max(2,r*.009);ctx.beginPath();ctx.arc(cx-r*.012,cy-r*.012,r*.07,Math.PI*1.05,Math.PI*1.85);ctx.stroke();
       }
       // 圆形岩体的放射裂纹。
-      if(cracked){
-        ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ff9d45';ctx.shadowBlur=24;
-        ctx.strokeStyle='#ffe0a0';ctx.lineWidth=Math.max(4,r*.022);ctx.lineCap='round';ctx.beginPath();
-        for(var crack=0;crack<9;crack++){
-          var ca2=crack*Math.PI*2/9,ex=Math.cos(ca2)*r*.92,ey=Math.sin(ca2)*r*.92;
-          var mx2=Math.cos(ca2+.18)*r*.42,my2=Math.sin(ca2+.18)*r*.42;
+      if(crackProgress>0){
+        ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ff9d45';ctx.shadowBlur=10+crackProgress*28;
+        ctx.strokeStyle='rgba(255,224,160,'+(.35+.65*crackProgress)+')';
+        ctx.lineWidth=Math.max(3,r*(.008+.016*crackProgress));ctx.lineCap='round';ctx.beginPath();
+        for(var crack=0;crack<12;crack++){
+          var ca2=crack*Math.PI*2/12+(crack%2)*.12;
+          var reach=r*(.18+.78*crackProgress);
+          var ex=Math.cos(ca2)*reach,ey=Math.sin(ca2)*reach;
+          var mx2=Math.cos(ca2+.16)*reach*.48,my2=Math.sin(ca2+.16)*reach*.48;
           ctx.moveTo(0,0);ctx.lineTo(mx2,my2);ctx.lineTo(ex,ey);
-          ctx.lineTo(Math.cos(ca2-.12)*r*.58,Math.sin(ca2-.12)*r*.58);
+          if(crackProgress>.28){var branch=r*(.22+.42*crackProgress);ctx.moveTo(mx2,my2);ctx.lineTo(Math.cos(ca2-.22)*branch,Math.sin(ca2-.22)*branch);}
         }
-        ctx.stroke();ctx.restore();
+        ctx.stroke();
+        // 裂缝内部的熔光由暗转亮，强化岩体正在承受挤压的感觉。
+        ctx.strokeStyle='rgba(255,130,58,'+(.12+.58*crackProgress)+')';
+        ctx.lineWidth=Math.max(2,r*.009);ctx.stroke();ctx.restore();
       }
       ctx.restore();
       // 圆形外缘的热熔光边。
@@ -1264,7 +1272,14 @@
     var press=Math.max(0,Math.min(1,(t-2.65)/.40));
     var smallY=firstY+press*150;
     var crumble=Math.max(0,Math.min(1,(t-3.05)/.52));
-    if(t>.52&&t<3.62){meteor(360,smallY,240,Math.max(.04,1-crumble*.96),t>=2.65,0);}
+    // 大陨石持续下压时，小陨石先缓慢压缩，再由接触点向外逐级开裂。
+    var squeeze=Math.max(0,Math.min(1,(t-2.56)/.78));
+    var smallCrack=Math.max(0,Math.min(1,(t-2.52)/.78));
+    if(t>.52&&t<3.62){
+      ctx.save();ctx.translate(360,smallY);ctx.scale(1,1-squeeze*.22);ctx.translate(-360,-smallY);
+      meteor(360,smallY,240,Math.max(.04,1-crumble*.96),smallCrack,0);
+      ctx.restore();
+    }
     // 小陨石被大陨石压裂后逐渐崩解：碎块向下挤出、向两侧散落并逐渐消失。
     if(t>=2.78&&t<3.68){
       var cp=Math.max(0,Math.min(1,(t-2.78)/.82));
