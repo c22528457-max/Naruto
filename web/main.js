@@ -58,7 +58,9 @@
     clearAllAims();
     state.hero = hero;
     state.g = C.createGame(hero);
-    state.g.settings = gameSettings;
+    state.g.banner = { text: '', t: 0, kind: 'info' }; // 开场改为屏幕中央的艺术字提示
+    state.introStartAt = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    state.settings = gameSettings;
     state.g.input = { x: 0, y: 0 };
     state.screen = 'play';
     joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
@@ -412,6 +414,41 @@
   }
 
 
+  function drawBattleStart(ctx) {
+    if (!state.introStartAt) return;
+    var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    var elapsed = (now - state.introStartAt) / 1000;
+    var duration = 2.35;
+    if (elapsed >= duration) { state.introStartAt = 0; return; }
+    var fade = elapsed < 0.25 ? elapsed / 0.25 : (elapsed > 1.35 ? Math.max(0, 1 - (elapsed - 1.35) / 1.0) : 1);
+    var rise = Math.max(0, 1 - elapsed / duration) * 18;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    // 暗红战场光晕与斜向刀痕，营造开战瞬间的压迫感。
+    var glow = ctx.createRadialGradient(W / 2, 590, 12, W / 2, 590, 310);
+    glow.addColorStop(0, 'rgba(150,24,24,0.42)');
+    glow.addColorStop(1, 'rgba(40,8,12,0)');
+    ctx.fillStyle = glow; ctx.fillRect(90, 390, 540, 400);
+    ctx.translate(0, -rise);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    function titleWord(word, y, size, tilt) {
+      ctx.save(); ctx.translate(W / 2, y); ctx.rotate(tilt);
+      ctx.font = '900 ' + size + 'px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+      ctx.strokeStyle = '#26090b'; ctx.lineWidth = 18; ctx.strokeText(word, 0, 0);
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = '#ffbd70'; ctx.lineWidth = 7; ctx.strokeText(word, 0, 0);
+      var fill = ctx.createLinearGradient(0, -size * 0.55, 0, size * 0.55);
+      fill.addColorStop(0, '#fff4d2'); fill.addColorStop(0.42, '#ffcf72'); fill.addColorStop(1, '#c52d26');
+      ctx.fillStyle = fill; ctx.fillText(word, 0, 0);
+      ctx.restore();
+    }
+    titleWord('战斗', 540, 88, -0.045);
+    titleWord('开始', 640, 72, 0.035);
+    ctx.restore();
+  }
+
   function drawRoundRect(x,y,w,h,fill,stroke) {
     ctx.beginPath(); ctx.moveTo(x+12,y); ctx.arcTo(x+w,y,x+w,y+h,12); ctx.arcTo(x+w,y+h,x,y+h,12); ctx.arcTo(x,y+h,x,y,12); ctx.arcTo(x,y,x+w,y,12); ctx.closePath();
     ctx.fillStyle=fill; ctx.fill(); if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
@@ -474,6 +511,7 @@
       var g = state.g;
       R.drawPlay(ctx, g);   // drawPlay 内部已用当前镜头绘制滚动地图背景
       R.drawHud(ctx, g);
+      if (state.screen === 'play') drawBattleStart(ctx);
       if (state.screen === 'play') drawPauseButton(ctx);
       if (state.screen === 'play') drawSkillCancel(ctx);
       if (state.screen === 'paused') drawPauseMenu(ctx);
