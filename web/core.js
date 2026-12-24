@@ -558,16 +558,24 @@
 
   function spawnBloodPack(g, emergency) {
     if (!g.bloodPacks) g.bloodPacks = [];
-    var a = Math.random() * Math.PI * 2, d = emergency ? randRange(90,190) : randRange(180,360);
-    g.bloodPacks.push({id:g.bloodPackId++,x:g.player.x+Math.cos(a)*d,y:g.player.y+Math.sin(a)*d,t:0,emergency:!!emergency});
+    var x, y;
+    if (emergency) {
+      // 紧急血包只触发一次，并固定出现在当前镜头可见范围内。
+      var cam = camera(g), vw = CONFIG.W / CONFIG.MAP_SCALE, vh = CONFIG.VIEW_H / CONFIG.MAP_SCALE;
+      x = cam.x + randRange(36, vw - 36);
+      y = cam.y + randRange(36, vh - 36);
+    } else {
+      var a = Math.random() * Math.PI * 2, d = randRange(180,360);
+      x = g.player.x + Math.cos(a) * d; y = g.player.y + Math.sin(a) * d;
+    }
+    g.bloodPacks.push({id:g.bloodPackId++,x:x,y:y,t:0,emergency:!!emergency});
     if(g.bloodPacks.length>8)g.bloodPacks.shift();
     if(emergency)setBanner(g,'附近出现紧急血包！',1.5,'info');
   }
   function updateBloodPacks(g,dt) {
     if(!g.bloodPacks)g.bloodPacks=[];
     var p=g.player;
-    if(p.hp<p.maxHp*.2){if(!g.bloodPackEmergencyUsed){spawnBloodPack(g,true);g.bloodPackEmergencyUsed=true;}}
-    else g.bloodPackEmergencyUsed=false;
+    if(p.hp<p.maxHp*.2&&!g.bloodPackEmergencyUsed){spawnBloodPack(g,true);g.bloodPackEmergencyUsed=true;}
     g.bloodPackTimer=(g.bloodPackTimer||0)-dt;
     if(g.bloodPackTimer<=0){g.bloodPackTimer=randRange(8,14);if(g.bloodPacks.length<5&&Math.random()<.12)spawnBloodPack(g,false);}
     for(var i=g.bloodPacks.length-1;i>=0;i--){var b=g.bloodPacks[i];b.t+=dt;var dx=p.x-b.x,dy=p.y-b.y;
@@ -1917,7 +1925,7 @@
       kind: 'crab_shot', x: e.x, y: e.y,
       vx: dx / len * CONFIG.CRAB_SHOT_SPEED, vy: dy / len * CONFIG.CRAB_SHOT_SPEED,
       traveled: 0, range: CONFIG.CRAB_SHOT_RANGE, radius: CONFIG.CRAB_SHOT_RADIUS,
-      damage: collisionDmg * CONFIG.CRAB_SHOT_DAMAGE_MULT, t: 0, color: e.color || '#b07a5a'
+      damage: collisionDmg * CONFIG.CRAB_SHOT_DAMAGE_MULT, ownerName: '通灵兽螃蟹', t: 0, color: e.color || '#b07a5a'
     });
   }
 
@@ -2266,6 +2274,7 @@
       g.player.hp = 0;
       g.mode = 'over';
       g.killerName = killer || '未知敌人';
+      if (g.killerName.indexOf('通灵兽') !== 0 && SUMMONS.some(function (s) { return s.name === g.killerName; })) g.killerName = '通灵兽' + g.killerName;
       g.deathMessage = '你被' + g.killerName + '击杀';
       setBanner(g, g.deathMessage, 3.5, 'bad');
     }
