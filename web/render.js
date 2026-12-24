@@ -1191,6 +1191,43 @@
     ctx.restore();
   }
 
+  function drawMadaraCinematic(ctx,g){
+    var c=g.madaraCinematic;if(!c)return;var t=c.t,W=CFG.W,H=CFG.H;
+    ctx.save();ctx.fillStyle='#171827';ctx.fillRect(0,0,W,H);
+    var sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#17142b');sky.addColorStop(.48,'#51415c');sky.addColorStop(1,'#171a25');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    // 暴风云与远山：以层叠剪影建立电影式远景纵深。
+    ctx.save();ctx.globalAlpha=.58;for(var cloud=0;cloud<7;cloud++){var cx=cloud*132-35,cy=155+(cloud%3)*58;var cg=ctx.createRadialGradient(cx,cy,8,cx,cy,170);cg.addColorStop(0,'rgba(112,83,145,.34)');cg.addColorStop(1,'rgba(20,18,37,0)');ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(cx,cy,180,86,0,0,Math.PI*2);ctx.fill();}ctx.restore();
+    function ridge(points,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(var q=1;q<points.length;q++)ctx.lineTo(points[q][0],points[q][1]);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();}
+    ridge([[0,590],[90,420],[180,535],[280,350],[380,520],[495,390],[610,535],[720,420]],'#302d42');
+    ridge([[0,710],[115,550],[205,665],[330,505],[455,670],[575,535],[720,690]],'#242535');
+    ridge([[0,870],[120,760],[230,845],[360,720],[500,850],[620,745],[720,830]],'#1b202d');
+    // 山谷地面透视线与碎石。
+    var ground=ctx.createLinearGradient(0,760,0,H);ground.addColorStop(0,'#39313a');ground.addColorStop(1,'#10151d');ctx.fillStyle=ground;ctx.beginPath();ctx.moveTo(0,790);ctx.lineTo(720,790);ctx.lineTo(720,H);ctx.lineTo(0,H);ctx.fill();
+    ctx.strokeStyle='rgba(177,143,139,.18)';ctx.lineWidth=2;for(var li=0;li<11;li++){var lx=li*82-40;ctx.beginPath();ctx.moveTo(360,790);ctx.lineTo(lx,H);ctx.stroke();}
+    for(var rock=0;rock<34;rock++){var rx=(rock*97+31)%720,ry=825+(rock*67)%420;ctx.fillStyle=rock%3?'rgba(8,11,18,.62)':'rgba(139,108,103,.22)';ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx+12+(rock%5)*5,ry-5-(rock%4)*4);ctx.lineTo(rx+30,ry+5);ctx.lineTo(rx+7,ry+11);ctx.closePath();ctx.fill();}
+    // 斑站在谷地中央，举手召唤；镜头构图保持人物处于陨石落点前景。
+    ctx.save();ctx.globalAlpha=1;drawHeroModel(ctx,'madara',360,1052,false,0,-1);ctx.restore();
+    // 漫画式标题框从左侧高速切入，停留后淡出。
+    var titleIn=Math.max(0,Math.min(1,(t-.08)/.42)),titleOut=t>3.7?Math.max(0,1-(t-3.7)/.55):1;
+    if(titleIn>0&&titleOut>0){ctx.save();ctx.globalAlpha=titleOut;var tx=-270+Math.pow(titleIn,0.55)*292;ctx.translate(tx,0);ctx.rotate(-.035);ctx.fillStyle='#f1e9d9';ctx.strokeStyle='#17131c';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(22,255);ctx.lineTo(270,225);ctx.lineTo(248,430);ctx.lineTo(208,402);ctx.lineTo(175,454);ctx.lineTo(151,405);ctx.lineTo(26,425);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#8c1f2d';ctx.font='900 55px sans-serif';ctx.textAlign='center';ctx.shadowColor='#32151b';ctx.shadowBlur=8;ctx.fillText('天碍震星',145,340);ctx.restore();}
+    function meteor(x,y,r,alpha,cracked,rotation){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rotation||0);ctx.globalCompositeOperation='lighter';var aura=ctx.createRadialGradient(0,0,r*.2,0,0,r*1.8);aura.addColorStop(0,'rgba(255,135,54,.5)');aura.addColorStop(1,'rgba(255,85,20,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,r*1.8,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';var rg=ctx.createRadialGradient(-r*.35,-r*.4,r*.08,0,0,r);rg.addColorStop(0,'#79665a');rg.addColorStop(.32,'#51433e');rg.addColorStop(.72,'#29242a');rg.addColorStop(1,'#11121a');ctx.fillStyle=rg;ctx.strokeStyle='#a66a49';ctx.lineWidth=5;ctx.beginPath();for(var k=0;k<12;k++){var a=k*Math.PI/6,rr=r*(.84+(.08*Math.sin(k*7.13)));var px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.fill();ctx.stroke();
+      for(var crater=0;crater<9;crater++){var ca=crater*2.4,cr=r*(.18+(crater%3)*.12);ctx.fillStyle='rgba(8,9,15,.42)';ctx.beginPath();ctx.ellipse(Math.cos(ca)*cr,Math.sin(ca)*cr,r*.10,r*.065,ca,0,Math.PI*2);ctx.fill();}
+      if(cracked){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ffb04b';ctx.shadowBlur=18;ctx.strokeStyle='#ffd18a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-r*.68,-r*.25);ctx.lineTo(-r*.28,-r*.04);ctx.lineTo(-r*.38,r*.34);ctx.lineTo(0,r*.16);ctx.lineTo(r*.2,r*.65);ctx.moveTo(r*.2,-r*.7);ctx.lineTo(r*.05,-r*.25);ctx.lineTo(r*.48,-r*.02);ctx.lineTo(r*.34,r*.4);ctx.stroke();ctx.restore();}ctx.restore();}
+    // 第一颗陨石：先从云层高速俯冲，撞击后停在山谷深处。
+    var firstFall=Math.max(0,Math.min(1,(t-.52)/.72)),firstY=80+firstFall*675;
+    if(t>.52&&t<3.9){meteor(360,firstY,116,Math.min(1,(t-.52)*2),t>=3.05,Math.sin(t*1.7)*.025);}
+    // 第二颗从后上方进入，尺寸为第一颗的 1.2 倍；两颗都比初稿明显放大。
+    var secondFall=Math.max(0,Math.min(1,(t-1.88)/.82)),secondY=-115+secondFall*650;
+    if(t>1.88&&t<3.82){meteor(414,secondY,139,Math.min(1,(t-1.88)*2),false,-.035);}
+    // 两颗陨石相撞后的裂纹、熔岩光与爆炸碎片。
+    if(t>=2.7&&t<3.78){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,196,112,'+Math.min(.95,(t-2.7)*1.7)+')';ctx.lineWidth=7;ctx.shadowColor='#ff8a32';ctx.shadowBlur=24;ctx.beginPath();ctx.moveTo(360,585);ctx.lineTo(325,625);ctx.lineTo(355,665);ctx.lineTo(315,708);ctx.moveTo(390,600);ctx.lineTo(425,645);ctx.lineTo(400,690);ctx.lineTo(445,725);ctx.stroke();ctx.restore();}
+    if(t>=3.58){var ep=Math.min(1,(t-3.58)/.78),er=100+ep*490;ctx.save();ctx.globalCompositeOperation='lighter';var eg=ctx.createRadialGradient(360,720,12,360,720,er);eg.addColorStop(0,'rgba(255,255,235,'+(1-ep*.55)+')');eg.addColorStop(.2,'rgba(255,190,100,'+(1-ep*.4)+')');eg.addColorStop(.55,'rgba(245,75,32,'+(1-ep*.65)+')');eg.addColorStop(1,'rgba(80,25,35,0)');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(360,720,er,0,Math.PI*2);ctx.fill();for(var shard=0;shard<26;shard++){var sa=shard*2.399,sd=er*(.45+(.3*Math.sin(shard*4)));ctx.strokeStyle='rgba(255,190,112,'+(.8*(1-ep*.55))+')';ctx.lineWidth=3+(shard%4);ctx.beginPath();ctx.moveTo(360+Math.cos(sa)*sd*.25,720+Math.sin(sa)*sd*.25);ctx.lineTo(360+Math.cos(sa)*sd,720+Math.sin(sa)*sd);ctx.stroke();}ctx.restore();ctx.fillStyle='rgba(31,27,37,'+Math.min(.72,ep*.78)+')';ctx.beginPath();ctx.ellipse(360,715,er*.92,er*.42,0,0,Math.PI*2);ctx.fill();}
+    // 冲击时的镜头震动与白热闪光，限制在爆点阶段避免持续遮蔽画面。
+    var shake=t>2.62&&t<3.05?7:((t>3.58&&t<4.12)?10:0);if(shake){ctx.translate(Math.sin(t*77)*shake,Math.cos(t*69)*shake);}
+    if(t>3.58&&t<4.0){ctx.fillStyle='rgba(255,245,220,'+(1-(t-3.58)/.42)*.68+')';ctx.fillRect(0,0,W,H);}
+    ctx.restore();
+  }
+
   function drawPlay(ctx, g) {
     var cam = camPos(g);
     var ms = CFG.MAP_SCALE;
@@ -1599,6 +1636,8 @@
       ctx.fillRect(0, CFG.HUD_H, W, H - CFG.HUD_H);
     }
 
+    // 斑天碍震星：覆盖战场切换为独立荒野山谷远景演出。
+    if(g.hero==='madara'&&g.madaraCinematic){drawMadaraCinematic(ctx,g);return;}
     // 操作与提示横幅属于屏幕层，不随镜头平移
     drawControls(ctx, g);
     // 麒麟下落时暂时让出横幅位置，避免盖住从天而降的麒麟；落地后再显示横幅余下时间。
