@@ -1193,7 +1193,7 @@
 
   function drawMadaraCinematic(ctx,g){
     var c=g.madaraCinematic;if(!c)return;var t=c.t,W=CFG.W,H=CFG.H;
-    ctx.save();ctx.fillStyle='#171827';ctx.fillRect(0,0,W,H);
+    ctx.save();var shake=t>2.62&&t<3.05?7:((t>3.58&&t<4.12)?10:0);if(shake)ctx.translate(Math.sin(t*77)*shake,Math.cos(t*69)*shake);ctx.fillStyle='#171827';ctx.fillRect(0,0,W,H);
     var sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#17142b');sky.addColorStop(.48,'#51415c');sky.addColorStop(1,'#171a25');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
     // 暴风云与远山：以层叠剪影建立电影式远景纵深。
     ctx.save();ctx.globalAlpha=.58;for(var cloud=0;cloud<7;cloud++){var cx=cloud*132-35,cy=155+(cloud%3)*58;var cg=ctx.createRadialGradient(cx,cy,8,cx,cy,170);cg.addColorStop(0,'rgba(112,83,145,.34)');cg.addColorStop(1,'rgba(20,18,37,0)');ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(cx,cy,180,86,0,0,Math.PI*2);ctx.fill();}ctx.restore();
@@ -1214,7 +1214,7 @@
       for(var crater=0;crater<9;crater++){var ca=crater*2.4,cr=r*(.18+(crater%3)*.12);ctx.fillStyle='rgba(8,9,15,.42)';ctx.beginPath();ctx.ellipse(Math.cos(ca)*cr,Math.sin(ca)*cr,r*.10,r*.065,ca,0,Math.PI*2);ctx.fill();}
       if(cracked){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ffb04b';ctx.shadowBlur=18;ctx.strokeStyle='#ffd18a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-r*.68,-r*.25);ctx.lineTo(-r*.28,-r*.04);ctx.lineTo(-r*.38,r*.34);ctx.lineTo(0,r*.16);ctx.lineTo(r*.2,r*.65);ctx.moveTo(r*.2,-r*.7);ctx.lineTo(r*.05,-r*.25);ctx.lineTo(r*.48,-r*.02);ctx.lineTo(r*.34,r*.4);ctx.stroke();ctx.restore();}ctx.restore();}
     // 第一颗陨石：先从云层高速俯冲，撞击后停在山谷深处。
-    var firstFall=Math.max(0,Math.min(1,(t-.52)/.72)),firstY=80+firstFall*675;
+    var firstFall=Math.max(0,Math.min(1,(t-.52)/.48)),firstY=80+firstFall*675;
     if(t>.52&&t<3.9){meteor(360,firstY,116,Math.min(1,(t-.52)*2),t>=3.05,Math.sin(t*1.7)*.025);}
     // 第二颗从后上方进入，尺寸为第一颗的 1.2 倍；两颗都比初稿明显放大。
     var secondFall=Math.max(0,Math.min(1,(t-1.88)/.82)),secondY=-115+secondFall*775;
@@ -1223,7 +1223,6 @@
     if(t>=2.7&&t<3.78){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,196,112,'+Math.min(.95,(t-2.7)*1.7)+')';ctx.lineWidth=7;ctx.shadowColor='#ff8a32';ctx.shadowBlur=24;ctx.beginPath();ctx.moveTo(360,585);ctx.lineTo(325,625);ctx.lineTo(355,665);ctx.lineTo(315,708);ctx.moveTo(390,600);ctx.lineTo(425,645);ctx.lineTo(400,690);ctx.lineTo(445,725);ctx.stroke();ctx.restore();}
     if(t>=3.58){var ep=Math.min(1,(t-3.58)/.78),er=100+ep*490;ctx.save();ctx.globalCompositeOperation='lighter';var eg=ctx.createRadialGradient(360,720,12,360,720,er);eg.addColorStop(0,'rgba(255,255,235,'+(1-ep*.55)+')');eg.addColorStop(.2,'rgba(255,190,100,'+(1-ep*.4)+')');eg.addColorStop(.55,'rgba(245,75,32,'+(1-ep*.65)+')');eg.addColorStop(1,'rgba(80,25,35,0)');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(360,720,er,0,Math.PI*2);ctx.fill();for(var shard=0;shard<26;shard++){var sa=shard*2.399,sd=er*(.45+(.3*Math.sin(shard*4)));ctx.strokeStyle='rgba(255,190,112,'+(.8*(1-ep*.55))+')';ctx.lineWidth=3+(shard%4);ctx.beginPath();ctx.moveTo(360+Math.cos(sa)*sd*.25,720+Math.sin(sa)*sd*.25);ctx.lineTo(360+Math.cos(sa)*sd,720+Math.sin(sa)*sd);ctx.stroke();}ctx.restore();ctx.fillStyle='rgba(31,27,37,'+Math.min(.72,ep*.78)+')';ctx.beginPath();ctx.ellipse(360,715,er*.92,er*.42,0,0,Math.PI*2);ctx.fill();}
     // 冲击时的镜头震动与白热闪光，限制在爆点阶段避免持续遮蔽画面。
-    var shake=t>2.62&&t<3.05?7:((t>3.58&&t<4.12)?10:0);if(shake){ctx.translate(Math.sin(t*77)*shake,Math.cos(t*69)*shake);}
     if(t>3.58&&t<4.0){ctx.fillStyle='rgba(255,245,220,'+(1-(t-3.58)/.42)*.68+')';ctx.fillRect(0,0,W,H);}
     ctx.restore();
   }
