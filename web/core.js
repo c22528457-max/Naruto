@@ -283,7 +283,7 @@
       shadowClones: [],                             // 鸣人影分身
       cloneId: 1,
       playerAtkStyle: '',
-      madaraSusanooT: 0, madaraAttackAnim: 0, madaraNormalAttackAnim: 0, madaraSkillLock: 0, madaraMiniCd: 0, madaraMiniLock: 0, madaraMiniImpact: 0, madaraRebornUsed: false, madaraFacingX: 1, madaraFacingY: 0, madaraMeteor: null, madaraMeteorFlash: 0
+      madaraSusanooT: 0, madaraAttackAnim: 0, madaraNormalAttackAnim: 0, madaraSkillLock: 0, madaraMiniCd: 0, madaraMiniLock: 0, madaraMiniImpact: 0, madaraRebornUsed: false, madaraFacingX: 1, madaraFacingY: 0, madaraMeteor: null, madaraMeteorFlash: 0, madaraCinematic: null
     };
     refreshDerived(g);
     return g;
@@ -1100,7 +1100,7 @@
     var dmg = g.skillDamage || h.skillDamage;
     g.skillCd = g.skillCdMax || h.skillCd;
     g.skillFlash = 0.35;
-    if(g.hero==='madara'){var meteorDuration=2.0;var meteorStartY=g.player.y-4200;var meteorTargetY=g.player.y-1180;g.madaraSkillLock=Math.max(g.madaraSkillLock||0,meteorDuration+1.0);g.madaraMiniLock=meteorDuration+1.0;g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraMeteor={x:g.player.x,y:g.player.y,startY:meteorStartY,targetY:meteorTargetY,t:meteorDuration,ttl:meteorDuration,duration:meteorDuration,hit:false};g.effects.push({type:'madara_ult_half_susanoo',x:g.player.x,y:g.player.y,t:meteorDuration+1.0,ttl:meteorDuration+1.0});g.effects.push({type:'madara_meteor',x:g.player.x,y:g.player.y,startY:meteorStartY,targetY:meteorTargetY,t:meteorDuration,ttl:meteorDuration});triggerScreenShake(g,0.75,0.8);setBanner(g,'天碍震星！巨型陨石正从头顶突破大气层！',2.4,'skill');return true;}
+    if(g.hero==='madara'){var meteorDuration=2.0;var meteorStartY=g.player.y-4200;var meteorTargetY=g.player.y-1180;g.madaraSkillLock=Math.max(g.madaraSkillLock||0,meteorDuration+1.0);g.madaraMiniLock=meteorDuration+1.0;g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;var meteorDuration=5.0;g.madaraSkillLock=meteorDuration;g.madaraMiniLock=meteorDuration;g.skillCd=CONFIG.MADARA_ULT_CD;g.skillCdMax=CONFIG.MADARA_ULT_CD;g.madaraCinematic={t:0,duration:meteorDuration,nextTick:1,ticks:0,firstImpact:false,secondImpact:false,cracked:false,exploded:false};g.madaraMeteor=null;g.effects.push({type:'madara_cinematic_start',x:g.player.x,y:g.player.y,t:meteorDuration,ttl:meteorDuration});triggerScreenShake(g,0.22,0.5);setBanner(g,'',0,'skill');return true;}
 
     if (g.hero === 'naruto') {
       // 鸣人奥义：大螺旋丸 —— 沿拖动方向飞到落点，落地后原地旋转、变大 50%，再爆炸
@@ -1227,17 +1227,18 @@
     }
   }
   function updateMadaraMeteor(g,dt){
-    if(!g||g.hero!=='madara')return;
-    g.madaraMeteorFlash=Math.max(0,(g.madaraMeteorFlash||0)-dt);
-    if(!g.madaraMeteor)return;
-    var m=g.madaraMeteor;m.t=Math.max(0,m.t-dt);
-    if(m.t<=0&&!m.hit){m.hit=true;
-      for(var i=g.enemies.length-1;i>=0;i--)damageEnemy(g,i,999999,true);
-      for(var j=g.minions.length-1;j>=0;j--)g.minions.splice(j,1);
-      g.effects.push({type:'madara_meteor_impact',x:m.x,y:m.y,r:2650*(g.skillRadMult||1),t:1.0,ttl:1.0});
-      g.madaraMeteorFlash=0.85;g.screenFlash=1.0;g.screenFlashMax=1.0;
-      triggerScreenShake(g,1.8,2.4);g.madaraMeteor=null;
+    if(!g||g.hero!=='madara'||!g.madaraCinematic)return;
+    var c=g.madaraCinematic,prev=c.t;c.t=Math.min(c.duration,c.t+dt);
+    if(!c.firstImpact&&c.t>=1.0){c.firstImpact=true;triggerScreenShake(g,0.42,0.9);g.effects.push({type:'madara_meteor_impact',x:g.player.x,y:g.player.y,r:720,t:0.7,ttl:0.7});}
+    if(!c.secondImpact&&c.t>=2.65){c.secondImpact=true;triggerScreenShake(g,0.72,1.25);g.effects.push({type:'madara_meteor_impact',x:g.player.x,y:g.player.y,r:980,t:0.85,ttl:0.85});}
+    if(!c.cracked&&c.t>=3.05){c.cracked=true;g.effects.push({type:'madara_meteor_crack',x:g.player.x,y:g.player.y,t:0.85,ttl:0.85});}
+    if(!c.exploded&&c.t>=3.65){c.exploded=true;g.madaraMeteorFlash=0.42;g.screenFlash=0.42;g.screenFlashMax=0.42;triggerScreenShake(g,1.0,1.8);g.effects.push({type:'madara_meteor_impact',x:g.player.x,y:g.player.y,r:1450,t:1.25,ttl:1.25});}
+    while(c.t+1e-8>=c.nextTick&&c.t<=c.duration+1e-8){
+      c.ticks++;c.nextTick+=1;
+      for(var i=g.enemies.length-1;i>=0;i--){if(dist(g.enemies[i],g.player)<=2600)damageEnemy(g,i,100,true);}
+      for(var j=g.minions.length-1;j>=0;j--){if(dist(g.minions[j],g.player)<=2600){g.minions[j].hp=(g.minions[j].hp||100)-100;if(g.minions[j].hp<=0)g.minions.splice(j,1);}}
     }
+    if(c.t>=c.duration){g.madaraCinematic=null;g.madaraMiniLock=0;g.madaraSkillLock=0;}
   }
   function activateMadaraSusanoo(g){
     if(!g||g.hero!=='madara'||g.mode!=='play'||g.choosing||g.skillCd>0)return false;
@@ -1360,7 +1361,7 @@
         dmg: (g.attackDmg || 30) * inherit,
         speed: CONFIG.SHADOW_CLONE_SPEED * inherit,
         range: CONFIG.SHADOW_CLONE_ATTACK_RANGE * inherit,
-        attackCd: 0.3 + i * 0.15, t: Math.random() * 6.28, inherit: inherit
+        attackCd: 0.3 + i * 0.15, t: Math.random() * 6.28, inherit: inherit, lifeT: 5.0
       });
     }
     g.effects.push({ type: 'clone_puff', x: g.player.x, y: g.player.y, t: 0.4, ttl: 0.4, color: '#f0a34b' });
@@ -1399,6 +1400,8 @@
     var clones = g.shadowClones || [];
     for (var i = clones.length - 1; i >= 0; i--) {
       var c = clones[i];
+      c.lifeT = c.lifeT === undefined ? 5.0 : c.lifeT - dt;
+      if (c.lifeT <= 0) { g.effects.push({ type: 'clone_puff', x: c.x, y: c.y, t: 0.3, ttl: 0.3, color: '#f0a34b' }); clones.splice(i, 1); continue; }
       var oldX = c.x, oldY = c.y;
       c.t += dt;
       c.attackCd = Math.max(0, c.attackCd - dt);
@@ -1787,6 +1790,7 @@
     updateMadaraMini(g, dt);
     updateMadaraMeteor(g, dt);
     if (g.mode !== 'play') return;
+    if (g.madaraCinematic) { updateEffects(g, dt); return; }
     updateAutoAttack(g, dt);
     if (g.mode !== 'play') return;
     updateProjectiles(g, dt);
